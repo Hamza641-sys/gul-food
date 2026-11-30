@@ -53,10 +53,11 @@ document.addEventListener('DOMContentLoaded', () => {
    ============================================================ */
 function initMobileAdminNav() {
   const toggleBtn = document.getElementById('admin-mobile-menu-btn');
-  const sidebar = document.querySelector('.admin-sidebar');
-  const overlay = document.getElementById('admin-sidebar-overlay');
+  const closeBtn  = document.getElementById('sidebar-close-btn');
+  const sidebar   = document.querySelector('.admin-sidebar');
+  const overlay   = document.getElementById('admin-sidebar-overlay');
 
-  if (!toggleBtn || !sidebar) return;
+  if (!sidebar) return;
 
   const open = () => {
     sidebar.classList.add('mobile-open');
@@ -69,12 +70,15 @@ function initMobileAdminNav() {
     document.body.style.overflow = '';
   };
 
-  toggleBtn.addEventListener('click', open);
-  if (overlay) overlay.addEventListener('click', close);
+  if (toggleBtn) toggleBtn.addEventListener('click', open);
+  if (closeBtn)  closeBtn.addEventListener('click', close);
+  if (overlay)   overlay.addEventListener('click', close);
 
-  // Close on nav item click (mobile)
+  // Close on nav item click on mobile
   document.querySelectorAll('.admin-nav-item').forEach(item => {
-    item.addEventListener('click', () => { if (window.innerWidth < 1024) close(); });
+    item.addEventListener('click', () => {
+      if (window.innerWidth < 1024) close();
+    });
   });
 }
 
@@ -563,7 +567,7 @@ window.viewOrderModal = function(orderId) {
         </div>
         <span class="badge-status ${getStatusClass(order.status)}" style="font-size:0.85rem;padding:6px 14px;">${order.status}</span>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;font-size:0.88rem;">
+      <div class="order-info-grid">
         <div style="background:#0f172a;padding:14px;border-radius:8px;">
           <h5 style="color:#f59e0b;margin-bottom:8px;">Customer Information</h5>
           <div><strong>Name:</strong> ${order.customerName}</div>

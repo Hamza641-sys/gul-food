@@ -244,6 +244,9 @@
           <span>Admin Command Center</span>
         </div>
       </div>
+      <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close sidebar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
     </div>
 
     <nav class="sidebar-nav">
@@ -607,7 +610,7 @@
            TAB 7: COUPONS & PROMOTIONS
            ========================================== -->
       <section class="admin-tab-pane" id="tab-pane-coupons">
-        <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:24px;">
+        <div class="admin-2col-grid">
 
           <div class="admin-card">
             <div class="admin-card-header">
@@ -676,7 +679,7 @@
           </button>
         </div>
 
-        <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:24px;">
+        <div class="admin-firebase-grid">
 
           <div class="admin-card">
             <div class="admin-card-header">
@@ -765,7 +768,7 @@
                 <p>Brand name, contact details, and legal registration numbers.</p>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="settings-grid-2">
               <div>
                 <label class="set-label">Store / Brand Name</label>
                 <input type="text" id="set-store-name" class="admin-input" style="width:100%;" placeholder="Gul Foods">
@@ -813,7 +816,7 @@
                 <p>Control the main banner — headline, subtitle, background image, and call-to-action buttons.</p>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="settings-grid-2">
               <div style="grid-column:1/-1;">
                 <label class="set-label">Hero Main Headline</label>
                 <input type="text" id="set-hero-title" class="admin-input" style="width:100%;" placeholder="Taste of Pure Tradition">
@@ -851,7 +854,7 @@
                 <p>The 4 numbers shown in the hero stats row (Years, Products, Halal, Kitchens).</p>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+            <div class="settings-grid-4">
               <div>
                 <label class="set-label">Years Heritage</label>
                 <input type="text" id="set-stat-years" class="admin-input" style="width:100%;" placeholder="34+">
@@ -879,7 +882,7 @@
                 <p>The countdown promo bar shown below the trust strip.</p>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="settings-grid-2">
               <div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px;background:#0f172a;border-radius:8px;border:1px solid #243047;">
                 <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.9rem;color:#cbd5e1;font-weight:600;">
                   <input type="checkbox" id="set-promo-visible" style="width:16px;height:16px;accent-color:#c8102e;">
@@ -909,7 +912,7 @@
                 <p>Delivery fees, free shipping threshold, and minimum order amount.</p>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+            <div class="settings-grid-3">
               <div>
                 <label class="set-label">Free Shipping Threshold (Rs.)</label>
                 <input type="number" id="set-free-ship" class="admin-input" style="width:100%;" placeholder="2500">
@@ -941,7 +944,7 @@
                 <p>Enable or disable payment options. Add your JazzCash / EasyPaisa number.</p>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="settings-grid-2">
               <div style="grid-column:1/-1;display:flex;gap:24px;flex-wrap:wrap;padding:14px;background:#0f172a;border-radius:8px;border:1px solid #243047;">
                 <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.9rem;color:#cbd5e1;font-weight:600;">
                   <input type="checkbox" id="set-pay-cod" style="width:16px;height:16px;accent-color:#c8102e;">
@@ -976,7 +979,7 @@
                 <p>Links shown in the site footer and floating WhatsApp button.</p>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="settings-grid-2">
               <div>
                 <label class="set-label"><i class="fa-brands fa-facebook" style="color:#3b82f6;"></i> Facebook Page URL</label>
                 <input type="url" id="set-fb-url" class="admin-input" style="width:100%;" placeholder="https://facebook.com/gulfoods">
