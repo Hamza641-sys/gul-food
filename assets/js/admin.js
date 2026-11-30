@@ -1,0 +1,960 @@
+/**
+ * GUL FOODS - ENTERPRISE ADMIN COMMAND CENTER ENGINE v2.0
+ * Fixed: adminNotify → toast system, store settings persistence,
+ * Firebase messagingSenderId field, analytics charts, CSV export,
+ * order/lead delete, customer management tab, mobile responsive.
+ */
+
+import { dbService } from './firebase-service.js';
+import { getActiveFirebaseConfig, saveFirebaseConfig } from './firebase-config.js';
+import { GUL_CATEGORIES, GUL_STORE_INFO } from '../../data/products.js';
+import { BillingEngine } from './billing.js';
+
+// ── Global toast for inline onclick handlers ──────────────────────────────────
+window.showAdminToast = function(message, type = 'info') {
+  let container = document.getElementById('admin-toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'admin-toast-container';
+    container.className = 'admin-toast-container';
+    document.body.appendChild(container);
+  }
+  const toast = document.createElement('div');
+  toast.className = `admin-toast admin-toast-${type}`;
+  const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-bell', warning: 'fa-triangle-exclamation' };
+  toast.innerHTML = `<i class="fa-solid ${icons[type] || 'fa-bell'}"></i><span>${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.classList.add('hide'); setTimeout(() => toast.remove(), 350); }, 3500);
+};
+
+function adminNotify(msg, type = 'info') {
+  window.showAdminToast(msg, type);
+}
+
+// ── Global window handlers ───────────────────────────────────────────────────
+window.printInvoice = (orderId) => BillingEngine.showInvoiceModal(orderId);
+
+document.addEventListener('DOMContentLoaded', () => {
+  initAdminNavigation();
+  initDashboardOverview();
+  initProductManagement();
+  initOrderManagement();
+  initB2BLeadsManagement();
+  initCouponManagement();
+  initFirebaseHub();
+  initStoreSettings();
+  initCustomerManagement();
+  initMobileAdminNav();
+  renderAnalyticsCharts();
+});
+
+/* ============================================================
+   Mobile Admin Sidebar Toggle
+   ============================================================ */
+function initMobileAdminNav() {
+  const toggleBtn = document.getElementById('admin-mobile-menu-btn');
+  const sidebar = document.querySelector('.admin-sidebar');
+  const overlay = document.getElementById('admin-sidebar-overlay');
+
+  if (!toggleBtn || !sidebar) return;
+
+  const open = () => {
+    sidebar.classList.add('mobile-open');
+    if (overlay) overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  };
+  const close = () => {
+    sidebar.classList.remove('mobile-open');
+    if (overlay) overlay.classList.remove('active');
+    document.body.style.overflow = '';
+  };
+
+  toggleBtn.addEventListener('click', open);
+  if (overlay) overlay.addEventListener('click', close);
+
+  // Close on nav item click (mobile)
+  document.querySelectorAll('.admin-nav-item').forEach(item => {
+    item.addEventListener('click', () => { if (window.innerWidth < 1024) close(); });
+  });
+}
+
+/* ============================================================
+   Admin Sidebar Navigation
+   ============================================================ */
+function initAdminNavigation() {
+  const navItems = document.querySelectorAll('.admin-nav-item[data-tab]');
+  const panes = document.querySelectorAll('.admin-tab-pane');
+  const titleEl = document.getElementById('admin-topbar-title');
+
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      navItems.forEach(i => i.classList.remove('active'));
+      panes.forEach(p => p.classList.remove('active'));
+      item.classList.add('active');
+      const tabId = item.getAttribute('data-tab');
+      const targetPane = document.getElementById(`tab-pane-${tabId}`);
+      if (targetPane) targetPane.classList.add('active');
+      if (titleEl) titleEl.innerText = item.querySelector('span')?.innerText || 'Dashboard';
+
+      // Lazy render charts when analytics tab is opened
+      if (tabId === 'analytics') renderAnalyticsCharts();
+    });
+  });
+
+  updateAdminBadges();
+}
+
+function updateAdminBadges() {
+  const metrics = dbService.getDashboardMetrics();
+  const els = {
+    'nav-badge-products': metrics.totalProducts,
+    'nav-badge-orders': metrics.totalOrders,
+    'nav-badge-inquiries': metrics.totalInquiries,
+    'nav-badge-customers': (dbService.getCustomers ? dbService.getCustomers().length : 0),
+  };
+  Object.entries(els).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = val;
+  });
+}
+
+/* ============================================================
+   1. Dashboard Overview
+   ============================================================ */
+function initDashboardOverview() {
+  renderDashboardKPIs();
+  renderRecentOrdersOverview();
+
+  dbService.subscribe('orders_changed', () => { renderDashboardKPIs(); renderRecentOrdersOverview(); updateAdminBadges(); });
+  dbService.subscribe('products_changed', () => { renderDashboardKPIs(); updateAdminBadges(); });
+}
+
+function renderDashboardKPIs() {
+  const metrics = dbService.getDashboardMetrics();
+  const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+  setEl('kpi-total-revenue', `Rs. ${metrics.totalRevenue.toLocaleString()}`);
+  setEl('kpi-total-orders', metrics.totalOrders);
+  setEl('kpi-total-products', metrics.totalProducts);
+  setEl('kpi-low-stock', metrics.lowStockCount);
+  setEl('kpi-pending-orders', metrics.pendingOrders);
+  setEl('kpi-total-inquiries', metrics.totalInquiries);
+}
+
+function renderRecentOrdersOverview() {
+  const container = document.getElementById('recent-orders-table-body');
+  if (!container) return;
+  const orders = dbService.getOrders().slice(0, 8);
+  if (orders.length === 0) {
+    container.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:#64748b;">No recent orders found</td></tr>`;
+    return;
+  }
+  container.innerHTML = orders.map(order => `
+    <tr>
+      <td><strong style="color:#ff4d6d;font-family:monospace;">${order.id}</strong></td>
+      <td><div style="font-weight:700;color:#fff;">${order.customerName}</div><div style="font-size:0.75rem;color:#64748b;">${order.city}</div></td>
+      <td>${order.items.length} items</td>
+      <td><strong style="color:#10b981;">Rs. ${order.total.toLocaleString()}</strong></td>
+      <td><span class="badge-status ${getStatusClass(order.status)}">${order.status}</span></td>
+      <td>
+        <button class="table-action-btn" title="View" onclick="window.viewOrderModal('${order.id}')"><i class="fa-regular fa-eye"></i></button>
+        <button class="table-action-btn" title="Print" onclick="window.printInvoice('${order.id}')"><i class="fa-solid fa-print"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+/* ============================================================
+   Analytics Charts (Chart.js CDN)
+   ============================================================ */
+let chartsInitialized = false;
+
+async function renderAnalyticsCharts() {
+  if (chartsInitialized) return;
+
+  const pane = document.getElementById('tab-pane-analytics');
+  if (!pane || !pane.classList.contains('active')) return;
+
+  // Dynamically load Chart.js
+  if (!window.Chart) {
+    await new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  chartsInitialized = true;
+  const metrics = dbService.getDashboardMetrics();
+  const orders = dbService.getOrders();
+
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.borderColor = '#243047';
+  Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+  // ── Revenue last 7 days ──────────────────────────────────────────────────
+  const revenueCtx = document.getElementById('chart-revenue');
+  if (revenueCtx) {
+    const days = [...Array(7)].map((_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      return d;
+    });
+    const dayLabels = days.map(d => d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' }));
+    const dayRevenue = days.map(day => {
+      const start = new Date(day); start.setHours(0, 0, 0, 0);
+      const end = new Date(day); end.setHours(23, 59, 59, 999);
+      return orders
+        .filter(o => { const od = new Date(o.date); return od >= start && od <= end && o.status !== 'Cancelled'; })
+        .reduce((s, o) => s + (o.total || 0), 0);
+    });
+
+    new Chart(revenueCtx, {
+      type: 'line',
+      data: {
+        labels: dayLabels,
+        datasets: [{
+          label: 'Revenue (Rs.)',
+          data: dayRevenue,
+          borderColor: '#c8102e',
+          backgroundColor: 'rgba(200,16,46,0.12)',
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#c8102e',
+          pointRadius: 5,
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#94a3b8' } } },
+        scales: {
+          x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8' } },
+          y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', callback: v => `Rs.${Number(v).toLocaleString()}` } }
+        }
+      }
+    });
+  }
+
+  // ── Orders by Status doughnut ────────────────────────────────────────────
+  const statusCtx = document.getElementById('chart-orders-status');
+  if (statusCtx) {
+    const statusMap = {};
+    orders.forEach(o => { statusMap[o.status] = (statusMap[o.status] || 0) + 1; });
+    const statusColors = { Pending: '#f59e0b', Confirmed: '#3b82f6', Processing: '#8b5cf6', 'Out for Delivery': '#06b6d4', Shipped: '#6366f1', Delivered: '#10b981', Cancelled: '#ef4444' };
+    new Chart(statusCtx, {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(statusMap),
+        datasets: [{ data: Object.values(statusMap), backgroundColor: Object.keys(statusMap).map(s => statusColors[s] || '#64748b'), borderWidth: 0 }]
+      },
+      options: { responsive: true, cutout: '65%', plugins: { legend: { position: 'right', labels: { color: '#94a3b8', padding: 12 } } } }
+    });
+  }
+
+  // ── Top Products by Category bar ─────────────────────────────────────────
+  const catCtx = document.getElementById('chart-category-breakdown');
+  if (catCtx) {
+    const catMap = metrics.categoryCounts || {};
+    const catLabels = GUL_CATEGORIES.filter(c => c.id !== 'all').map(c => c.name.split(' ')[0]);
+    const catData = GUL_CATEGORIES.filter(c => c.id !== 'all').map(c => catMap[c.id] || 0);
+    new Chart(catCtx, {
+      type: 'bar',
+      data: {
+        labels: catLabels,
+        datasets: [{ label: 'Products', data: catData, backgroundColor: 'rgba(200,16,46,0.75)', borderRadius: 6 }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+          y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', stepSize: 2 } }
+        }
+      }
+    });
+  }
+
+  // ── Monthly Revenue bar ─────────────────────────────────────────────────
+  const monthCtx = document.getElementById('chart-monthly-revenue');
+  if (monthCtx) {
+    const months = [...Array(6)].map((_, i) => { const d = new Date(); d.setMonth(d.getMonth() - (5 - i)); return d; });
+    const mLabels = months.map(d => d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' }));
+    const mRevenue = months.map(d => {
+      return orders
+        .filter(o => { const od = new Date(o.date); return od.getMonth() === d.getMonth() && od.getFullYear() === d.getFullYear() && o.status !== 'Cancelled'; })
+        .reduce((s, o) => s + (o.total || 0), 0);
+    });
+    new Chart(monthCtx, {
+      type: 'bar',
+      data: {
+        labels: mLabels,
+        datasets: [{ label: 'Monthly Revenue (Rs.)', data: mRevenue, backgroundColor: 'rgba(245,158,11,0.75)', borderRadius: 6 }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#94a3b8' } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+          y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', callback: v => `Rs.${Number(v).toLocaleString()}` } }
+        }
+      }
+    });
+  }
+}
+
+/* ============================================================
+   2. Products Management (Full CRUD)
+   ============================================================ */
+let productFilters = { category: 'all', search: '', stockStatus: 'all' };
+
+function initProductManagement() {
+  renderAdminProductsTable();
+
+  const searchInput = document.getElementById('admin-prod-search');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => { productFilters.search = searchInput.value.trim(); renderAdminProductsTable(); });
+  }
+
+  const catSelect = document.getElementById('admin-prod-category-filter');
+  if (catSelect) {
+    catSelect.innerHTML = `<option value="all">All Categories (${dbService.getProducts().length} Items)</option>` +
+      GUL_CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    catSelect.addEventListener('change', () => { productFilters.category = catSelect.value; renderAdminProductsTable(); });
+  }
+
+  document.getElementById('btn-open-add-product')?.addEventListener('click', () => openProductEditModal(null));
+
+  document.getElementById('admin-product-form')?.addEventListener('submit', (e) => { e.preventDefault(); saveProductFromModal(); });
+}
+
+function renderAdminProductsTable() {
+  const container = document.getElementById('admin-products-table-body');
+  if (!container) return;
+
+  let products = dbService.getProducts({ category: productFilters.category, search: productFilters.search });
+
+  if (products.length === 0) {
+    container.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:#64748b;">No products match the selected criteria.</td></tr>`;
+    return;
+  }
+
+  container.innerHTML = products.map((prod, index) => {
+    const isLowStock = (prod.stock || 0) < 100;
+    return `
+      <tr data-prod-row="${prod.id}">
+        <td><span style="font-family:monospace;color:#94a3b8;font-size:0.8rem;">#${index + 1}</span></td>
+        <td>
+          <div class="table-prod-cell">
+            <img class="table-prod-img" src="${prod.image}" alt="${prod.name}">
+            <div class="table-prod-info">
+              <h5>${prod.name}</h5>
+              <span>${prod.sku} • ${prod.categoryName}</span>
+            </div>
+          </div>
+        </td>
+        <td><span style="font-size:0.8rem;background:#1e293b;padding:2px 8px;border-radius:4px;color:#cbd5e1;">${prod.unit}</span></td>
+        <td><strong style="color:#ff4d6d;">Rs. ${prod.price.toLocaleString()}</strong></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input type="number" value="${prod.stock || 0}"
+              style="width:70px;background:#0f172a;border:1px solid #243047;color:#fff;border-radius:4px;padding:4px 8px;font-size:0.85rem;"
+              onchange="window.updateStockInline('${prod.id}', this.value)">
+            ${isLowStock ? `<span class="badge-status pending" style="font-size:0.7rem;">Low</span>` : ''}
+          </div>
+        </td>
+        <td><span style="font-size:0.75rem;background:rgba(255,255,255,0.06);padding:3px 8px;border-radius:4px;">${prod.badge || 'Standard'}</span></td>
+        <td>
+          <button class="table-action-btn" title="Edit" onclick="window.openProductEditModal('${prod.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+          <button class="table-action-btn delete" title="Delete" onclick="window.confirmDeleteProduct('${prod.id}', '${prod.name.replace(/'/g, "\\'")}')"><i class="fa-solid fa-trash-can"></i></button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+window.updateStockInline = function(prodId, newStock) {
+  const stockNum = parseInt(newStock, 10);
+  if (isNaN(stockNum) || stockNum < 0) return;
+  dbService.saveProduct({ id: prodId, stock: stockNum });
+  adminNotify(`Stock updated to ${stockNum} units`, 'success');
+};
+
+window.openProductEditModal = function(prodId) {
+  const modal = document.getElementById('admin-product-modal');
+  const title = document.getElementById('admin-prod-modal-title');
+  const form = document.getElementById('admin-product-form');
+  if (!modal || !form) return;
+  form.reset();
+
+  const catSelect = document.getElementById('form-prod-category');
+  if (catSelect) {
+    catSelect.innerHTML = GUL_CATEGORIES.filter(c => c.id !== 'all').map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  }
+
+  if (prodId) {
+    const prod = dbService.getProductById(prodId);
+    if (!prod) return;
+    if (title) title.innerText = 'Edit Product: ' + prod.name;
+    const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+    setVal('form-prod-id', prod.id);
+    setVal('form-prod-name', prod.name);
+    setVal('form-prod-urdu', prod.urduName);
+    setVal('form-prod-category', prod.category);
+    setVal('form-prod-price', prod.price);
+    setVal('form-prod-orig-price', prod.originalPrice);
+    setVal('form-prod-unit', prod.unit);
+    setVal('form-prod-stock', prod.stock);
+    setVal('form-prod-badge', prod.badge);
+    setVal('form-prod-image', prod.image);
+    setVal('form-prod-desc', prod.description);
+    setVal('form-prod-ingredients', prod.ingredients);
+  } else {
+    if (title) title.innerText = 'Add New Product to Catalog';
+    document.getElementById('form-prod-id').value = '';
+    document.getElementById('form-prod-image').value = 'assets/images/gul_sauces_lineup.png';
+    document.getElementById('form-prod-stock').value = '100';
+  }
+
+  modal.classList.add('active');
+};
+
+function saveProductFromModal() {
+  const getVal = (id) => document.getElementById(id)?.value;
+  const id = getVal('form-prod-id');
+  const name = getVal('form-prod-name')?.trim();
+  const category = getVal('form-prod-category');
+  const price = parseFloat(getVal('form-prod-price'));
+  const unit = getVal('form-prod-unit')?.trim();
+  const stock = parseInt(getVal('form-prod-stock'), 10) || 0;
+
+  if (!name || !category || isNaN(price) || !unit) {
+    adminNotify('Please fill in all required fields', 'error');
+    return;
+  }
+
+  const catObj = GUL_CATEGORIES.find(c => c.id === category);
+  const productData = {
+    name,
+    urduName: getVal('form-prod-urdu'),
+    category,
+    categoryName: catObj ? catObj.name : category,
+    price,
+    originalPrice: parseFloat(getVal('form-prod-orig-price')) || null,
+    unit,
+    stock,
+    badge: getVal('form-prod-badge')?.trim(),
+    image: getVal('form-prod-image')?.trim() || 'assets/images/gul_sauces_lineup.png',
+    description: getVal('form-prod-desc')?.trim(),
+    ingredients: getVal('form-prod-ingredients')?.trim(),
+  };
+  if (id) productData.id = id;
+
+  dbService.saveProduct(productData);
+  adminNotify(id ? 'Product updated successfully!' : 'New product added to catalog!', 'success');
+  document.getElementById('admin-product-modal')?.classList.remove('active');
+  renderAdminProductsTable();
+}
+
+window.confirmDeleteProduct = function(prodId, prodName) {
+  if (confirm(`Delete "${prodName}" from the catalog?\n\nThis cannot be undone.`)) {
+    dbService.deleteProduct(prodId);
+    adminNotify('Product removed from catalog.', 'info');
+    renderAdminProductsTable();
+  }
+};
+
+/* ============================================================
+   3. Order Management System
+   ============================================================ */
+function initOrderManagement() {
+  renderAdminOrdersTable();
+
+  const statusFilter = document.getElementById('admin-order-status-filter');
+  if (statusFilter) statusFilter.addEventListener('change', () => renderAdminOrdersTable(statusFilter.value));
+
+  const searchInput = document.getElementById('admin-order-search');
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      const filter = document.getElementById('admin-order-status-filter')?.value || 'all';
+      renderAdminOrdersTable(filter, searchInput.value.trim());
+    });
+  }
+
+  const exportCsvBtn = document.getElementById('btn-export-orders-csv');
+  if (exportCsvBtn) exportCsvBtn.addEventListener('click', exportOrdersCSV);
+
+  dbService.subscribe('orders_changed', () => {
+    const filter = document.getElementById('admin-order-status-filter')?.value || 'all';
+    renderAdminOrdersTable(filter);
+  });
+}
+
+function renderAdminOrdersTable(filter = 'all', searchQuery = '') {
+  const container = document.getElementById('admin-orders-table-body');
+  if (!container) return;
+
+  let orders = dbService.getOrders();
+  if (filter !== 'all') orders = orders.filter(o => o.status.toLowerCase() === filter.toLowerCase());
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    orders = orders.filter(o =>
+      o.id.toLowerCase().includes(q) ||
+      o.customerName.toLowerCase().includes(q) ||
+      (o.phone && o.phone.includes(q)) ||
+      (o.city && o.city.toLowerCase().includes(q))
+    );
+  }
+
+  if (orders.length === 0) {
+    container.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:40px;color:#64748b;">No orders found.</td></tr>`;
+    return;
+  }
+
+  container.innerHTML = orders.map(order => `
+    <tr>
+      <td><strong style="color:#ff4d6d;font-family:monospace;font-size:0.85rem;">${order.id}</strong></td>
+      <td><span style="font-size:0.8rem;color:#94a3b8;">${new Date(order.date).toLocaleDateString('en-GB')}</span></td>
+      <td>
+        <div style="font-weight:700;color:#fff;">${order.customerName}</div>
+        <div style="font-size:0.75rem;color:#64748b;">${order.phone} • ${order.city}</div>
+      </td>
+      <td>${order.items.length} items</td>
+      <td><strong style="color:#10b981;">Rs. ${order.total.toLocaleString()}</strong></td>
+      <td><span style="font-size:0.8rem;color:#cbd5e1;">${order.paymentMethod}</span></td>
+      <td>
+        <select class="admin-input" style="padding:4px 8px;font-size:0.8rem;" onchange="window.updateOrderStatusSelect('${order.id}', this.value)">
+          ${['Pending','Confirmed','Processing','Out for Delivery','Shipped','Delivered','Cancelled'].map(s => `<option value="${s}" ${order.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <button class="table-action-btn" title="View" onclick="window.viewOrderModal('${order.id}')"><i class="fa-regular fa-eye"></i></button>
+        <button class="table-action-btn" title="Print" onclick="window.printInvoice('${order.id}')"><i class="fa-solid fa-print"></i></button>
+        <button class="table-action-btn delete" title="Delete" onclick="window.deleteOrder('${order.id}')"><i class="fa-solid fa-trash-can"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.updateOrderStatusSelect = function(orderId, newStatus) {
+  dbService.updateOrderStatus(orderId, newStatus);
+  adminNotify(`Order ${orderId} → ${newStatus}`, 'success');
+  renderRecentOrdersOverview();
+};
+
+window.deleteOrder = function(orderId) {
+  if (confirm(`Archive/delete order ${orderId}? This action cannot be undone.`)) {
+    dbService.deleteOrder(orderId);
+    adminNotify(`Order ${orderId} deleted.`, 'info');
+  }
+};
+
+window.viewOrderModal = function(orderId) {
+  const order = dbService.getOrderById(orderId);
+  if (!order) return;
+  const modal = document.getElementById('admin-order-modal');
+  const content = document.getElementById('admin-order-modal-content');
+  if (!modal || !content) return;
+
+  content.innerHTML = `
+    <div style="padding:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #243047;padding-bottom:14px;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span style="color:#94a3b8;font-size:0.8rem;">Order Details</span>
+          <h3 style="color:#fff;font-size:1.4rem;font-family:monospace;">${order.id}</h3>
+        </div>
+        <span class="badge-status ${getStatusClass(order.status)}" style="font-size:0.85rem;padding:6px 14px;">${order.status}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;font-size:0.88rem;">
+        <div style="background:#0f172a;padding:14px;border-radius:8px;">
+          <h5 style="color:#f59e0b;margin-bottom:8px;">Customer Information</h5>
+          <div><strong>Name:</strong> ${order.customerName}</div>
+          <div><strong>Phone:</strong> ${order.phone}</div>
+          <div><strong>Email:</strong> ${order.email || 'N/A'}</div>
+          <div><strong>City:</strong> ${order.city}</div>
+          <div><strong>Address:</strong> ${order.address}</div>
+        </div>
+        <div style="background:#0f172a;padding:14px;border-radius:8px;">
+          <h5 style="color:#f59e0b;margin-bottom:8px;">Billing & Payment</h5>
+          <div><strong>Method:</strong> ${order.paymentMethod}</div>
+          <div><strong>Status:</strong> ${order.paymentStatus || 'Verified'}</div>
+          <div><strong>Coupon:</strong> ${order.couponCode || 'None'}</div>
+          <div><strong>Notes:</strong> ${order.notes || 'None'}</div>
+        </div>
+      </div>
+      <h5 style="color:#fff;margin-bottom:8px;">Ordered Items (${order.items.length})</h5>
+      <table class="admin-table" style="margin-bottom:20px;">
+        <thead><tr><th>Item</th><th>Pack</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+        <tbody>
+          ${order.items.map(item => `
+            <tr>
+              <td>${item.name}</td>
+              <td>${item.unit}</td>
+              <td>Rs. ${item.price.toLocaleString()}</td>
+              <td>${item.quantity}</td>
+              <td><strong>Rs. ${(item.price * item.quantity).toLocaleString()}</strong></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+      <div style="text-align:right;border-top:1px dashed #243047;padding-top:14px;font-size:0.95rem;">
+        <div>Subtotal: Rs. ${order.subtotal.toLocaleString()}</div>
+        <div>Shipping: Rs. ${order.shippingFee.toLocaleString()}</div>
+        ${order.discount ? `<div style="color:#10b981;">Discount: -Rs. ${order.discount.toLocaleString()}</div>` : ''}
+        <div style="font-size:1.3rem;font-weight:800;color:#10b981;margin-top:6px;">Grand Total: Rs. ${order.total.toLocaleString()}</div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn-admin-primary" onclick="window.printInvoice('${order.id}')"><i class="fa-solid fa-print"></i> Print Invoice</button>
+        <button class="btn-admin-secondary" onclick="document.getElementById('admin-order-modal').classList.remove('active')"><i class="fa-solid fa-xmark"></i> Close</button>
+      </div>
+    </div>
+  `;
+
+  modal.classList.add('active');
+};
+
+function exportOrdersCSV() {
+  const orders = dbService.getOrders();
+  if (orders.length === 0) { adminNotify('No orders to export.', 'warning'); return; }
+
+  const headers = ['Order ID', 'Date', 'Customer', 'Phone', 'Email', 'City', 'Address', 'Items', 'Subtotal', 'Shipping', 'Discount', 'Total', 'Payment', 'Status', 'Coupon', 'Notes'];
+  const rows = orders.map(o => [
+    o.id,
+    new Date(o.date).toLocaleString('en-GB'),
+    `"${o.customerName}"`,
+    o.phone,
+    o.email || '',
+    o.city,
+    `"${o.address}"`,
+    `"${o.items.map(i => `${i.quantity}x ${i.name}`).join('; ')}"`,
+    o.subtotal,
+    o.shippingFee,
+    o.discount || 0,
+    o.total,
+    o.paymentMethod,
+    o.status,
+    o.couponCode || '',
+    `"${o.notes || ''}"`
+  ]);
+
+  const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `gul-foods-orders-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  adminNotify('Orders exported to CSV successfully!', 'success');
+}
+
+/* ============================================================
+   4. B2B Wholesale Leads
+   ============================================================ */
+function initB2BLeadsManagement() {
+  renderAdminInquiries();
+  dbService.subscribe('inquiries_changed', () => renderAdminInquiries());
+}
+
+function renderAdminInquiries() {
+  const container = document.getElementById('admin-inquiries-table-body');
+  if (!container) return;
+  const leads = dbService.getInquiries();
+  if (leads.length === 0) {
+    container.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:#64748b;">No wholesale leads yet.</td></tr>`;
+    return;
+  }
+  container.innerHTML = leads.map(lead => `
+    <tr>
+      <td><strong style="color:#f59e0b;font-family:monospace;">${lead.id}</strong></td>
+      <td>
+        <div style="font-weight:700;color:#fff;">${lead.companyName}</div>
+        <div style="font-size:0.75rem;color:#94a3b8;">${lead.contactPerson}</div>
+      </td>
+      <td>
+        <div style="color:#fff;">${lead.phone}</div>
+        <div style="font-size:0.75rem;color:#64748b;">${lead.city || 'Pakistan'}</div>
+      </td>
+      <td><span style="font-size:0.8rem;background:#1e293b;padding:2px 8px;border-radius:4px;color:#cbd5e1;">${lead.type}</span></td>
+      <td><div style="max-width:220px;font-size:0.82rem;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${lead.message}">${lead.message}</div></td>
+      <td>
+        <select class="admin-input" style="padding:4px 8px;font-size:0.8rem;" onchange="window.updateInquiryLeadStatus('${lead.id}', this.value)">
+          ${['New Lead','Contacted','Quoted','Closed'].map(s => `<option value="${s}" ${lead.status === s ? 'selected' : ''}>${s === 'Closed' ? 'Closed / Won' : s}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <a href="https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hello ${lead.contactPerson}, this is Gul Foods Wholesale Dept regarding inquiry ${lead.id}.`)}"
+           target="_blank" class="table-action-btn" style="background:#25d366;color:#fff;border-color:#25d366;" title="WhatsApp">
+          <i class="fa-brands fa-whatsapp"></i>
+        </a>
+        <button class="table-action-btn delete" title="Delete lead" onclick="window.deleteLead('${lead.id}')"><i class="fa-solid fa-trash-can"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.updateInquiryLeadStatus = function(id, newStatus) {
+  dbService.updateInquiryStatus(id, newStatus);
+  adminNotify(`Lead ${id} marked as ${newStatus}`, 'success');
+};
+
+window.deleteLead = function(id) {
+  if (confirm(`Delete lead ${id}? This cannot be undone.`)) {
+    dbService.deleteInquiry(id);
+    adminNotify(`Lead ${id} deleted.`, 'info');
+  }
+};
+
+/* ============================================================
+   5. Coupons & Promo Codes
+   ============================================================ */
+function initCouponManagement() {
+  renderAdminCoupons();
+  const form = document.getElementById('admin-coupon-form');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('coup-code').value.trim().toUpperCase();
+      const pct = parseFloat(document.getElementById('coup-pct').value) || 0;
+      const min = parseFloat(document.getElementById('coup-min').value) || 0;
+      const desc = document.getElementById('coup-desc').value.trim();
+      if (!code) return;
+      dbService.saveCoupon({ code, discountPercent: pct, minSpend: min, description: desc });
+      adminNotify(`Coupon ${code} created!`, 'success');
+      form.reset();
+      renderAdminCoupons();
+    });
+  }
+  dbService.subscribe('coupons_changed', () => renderAdminCoupons());
+}
+
+function renderAdminCoupons() {
+  const container = document.getElementById('admin-coupons-table-body');
+  if (!container) return;
+  const coupons = dbService.getCoupons();
+  container.innerHTML = coupons.map(c => `
+    <tr>
+      <td><strong style="color:#ff4d6d;font-family:monospace;font-size:1rem;">${c.code}</strong></td>
+      <td><strong>${c.discountPercent ? `${c.discountPercent}% OFF` : (c.freeShipping ? 'FREE Shipping' : 'Special')}</strong></td>
+      <td>Rs. ${(c.minSpend || 0).toLocaleString()}</td>
+      <td><span style="font-size:0.85rem;color:#94a3b8;">${c.description}</span></td>
+      <td>
+        <button class="table-action-btn delete" onclick="window.deleteCouponCode('${c.code}')"><i class="fa-solid fa-trash-can"></i></button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.deleteCouponCode = function(code) {
+  if (confirm(`Delete coupon "${code}"?`)) {
+    dbService.deleteCoupon(code);
+    adminNotify(`Coupon ${code} removed.`, 'info');
+    renderAdminCoupons();
+  }
+};
+
+/* ============================================================
+   6. Firebase Hub
+   ============================================================ */
+function initFirebaseHub() {
+  const config = getActiveFirebaseConfig();
+
+  const fields = {
+    'fb-api-key': config.apiKey || '',
+    'fb-auth-domain': config.authDomain || '',
+    'fb-project-id': config.projectId || '',
+    'fb-storage-bucket': config.storageBucket || '',
+    'fb-messaging-sender-id': config.messagingSenderId || '',  // Fixed: now has UI field
+    'fb-app-id': config.appId || '',
+  };
+  Object.entries(fields).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  });
+
+  document.getElementById('btn-save-firebase-config')?.addEventListener('click', () => {
+    const getVal = (id) => document.getElementById(id)?.value.trim() || '';
+    const newConfig = {
+      apiKey: getVal('fb-api-key'),
+      authDomain: getVal('fb-auth-domain'),
+      projectId: getVal('fb-project-id'),
+      storageBucket: getVal('fb-storage-bucket'),
+      messagingSenderId: getVal('fb-messaging-sender-id'),  // Fixed: reads from UI
+      appId: getVal('fb-app-id'),
+    };
+    saveFirebaseConfig(newConfig);
+    adminNotify('Firebase configuration saved! Reloading...', 'success');
+    setTimeout(() => location.reload(), 1200);
+  });
+
+  const seedBtn = document.getElementById('btn-seed-firestore');
+  if (seedBtn) {
+    seedBtn.addEventListener('click', async () => {
+      try {
+        seedBtn.disabled = true;
+        seedBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Pushing 60 Products to Firestore...';
+        await dbService.seedAllDataToFirestore();
+        adminNotify('All 60 Products & Collections pushed to Firestore!', 'success');
+      } catch (err) {
+        adminNotify(err.message, 'error');
+      } finally {
+        seedBtn.disabled = false;
+        seedBtn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Sync All 60 Products to Firestore';
+      }
+    });
+  }
+
+  document.getElementById('btn-export-backup')?.addEventListener('click', () => {
+    const json = dbService.exportAllDataJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url;
+    a.download = `gul-foods-backup-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    adminNotify('Database exported successfully!', 'success');
+  });
+
+  document.getElementById('input-import-backup')?.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const res = dbService.importDataJSON(event.target.result);
+      if (res.success) {
+        adminNotify('Database imported! Refreshing...', 'success');
+        setTimeout(() => location.reload(), 800);
+      } else {
+        adminNotify('Import failed: ' + res.error, 'error');
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btn-reset-db')?.addEventListener('click', () => {
+    if (confirm('Restore the original 60 products catalog and default settings?')) {
+      dbService.resetToDefaults();
+      adminNotify('Database reset to factory defaults.', 'success');
+      setTimeout(() => location.reload(), 600);
+    }
+  });
+}
+
+/* ============================================================
+   7. Store Settings (now persists to localStorage)
+   ============================================================ */
+function initStoreSettings() {
+  const form = document.getElementById('admin-settings-form');
+  if (!form) return;
+
+  // Load from localStorage (may have been updated) or fall back to static data
+  const saved = (() => {
+    try { return JSON.parse(localStorage.getItem('gul_foods_settings_v1') || '{}'); } catch (e) { return {}; }
+  })();
+  const settings = { ...GUL_STORE_INFO, ...saved };
+
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+  setVal('set-store-name', settings.name);
+  setVal('set-store-phone', settings.phone);
+  setVal('set-store-wa', settings.whatsapp);
+  setVal('set-store-email', settings.email);
+  setVal('set-store-address', settings.address);
+  setVal('set-store-free-ship', settings.freeShippingThreshold);
+  setVal('set-store-ship-fee', settings.standardShippingFee);
+  setVal('set-low-stock-threshold', settings.lowStockThreshold || 100);
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const getVal = (id) => document.getElementById(id)?.value;
+    const updatedSettings = {
+      ...settings,
+      name: getVal('set-store-name'),
+      phone: getVal('set-store-phone'),
+      whatsapp: getVal('set-store-wa'),
+      email: getVal('set-store-email'),
+      address: getVal('set-store-address'),
+      freeShippingThreshold: parseInt(getVal('set-store-free-ship')) || 2500,
+      standardShippingFee: parseInt(getVal('set-store-ship-fee')) || 200,
+      lowStockThreshold: parseInt(getVal('set-low-stock-threshold')) || 100,
+    };
+    localStorage.setItem('gul_foods_settings_v1', JSON.stringify(updatedSettings));
+    adminNotify('Store settings saved successfully!', 'success');
+  });
+}
+
+/* ============================================================
+   8. Customer Management
+   ============================================================ */
+function initCustomerManagement() {
+  renderCustomersTable();
+  dbService.subscribe('customers_changed', () => renderCustomersTable());
+}
+
+function renderCustomersTable() {
+  const container = document.getElementById('admin-customers-table-body');
+  if (!container) return;
+
+  const customers = dbService.getCustomers ? dbService.getCustomers() : [];
+
+  if (customers.length === 0) {
+    // Build customers from orders if no explicit customer records
+    const orders = dbService.getOrders();
+    const customerMap = {};
+    orders.forEach(o => {
+      const key = o.phone;
+      if (!customerMap[key]) {
+        customerMap[key] = { name: o.customerName, phone: o.phone, email: o.email || '', city: o.city, orderCount: 0, totalSpent: 0, lastOrder: o.date };
+      }
+      customerMap[key].orderCount++;
+      customerMap[key].totalSpent += o.total || 0;
+      if (new Date(o.date) > new Date(customerMap[key].lastOrder)) customerMap[key].lastOrder = o.date;
+    });
+
+    const derivedCustomers = Object.values(customerMap);
+    if (derivedCustomers.length === 0) {
+      container.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:#64748b;">No customers yet. Customer data is auto-derived from orders.</td></tr>`;
+      return;
+    }
+
+    container.innerHTML = derivedCustomers.map((c, i) => `
+      <tr>
+        <td><span style="font-family:monospace;color:#94a3b8;">#${i + 1}</span></td>
+        <td>
+          <div style="font-weight:700;color:#fff;">${c.name}</div>
+          <div style="font-size:0.75rem;color:#64748b;">${c.email || 'N/A'}</div>
+        </td>
+        <td><span style="color:#fff;">${c.phone}</span></td>
+        <td><span style="color:#94a3b8;">${c.city}</span></td>
+        <td><strong style="color:#10b981;">${c.orderCount} orders • Rs. ${c.totalSpent.toLocaleString()}</strong></td>
+        <td><span style="font-size:0.8rem;color:#64748b;">${new Date(c.lastOrder).toLocaleDateString('en-GB')}</span></td>
+      </tr>
+    `).join('');
+    return;
+  }
+
+  container.innerHTML = customers.map((c, i) => `
+    <tr>
+      <td><span style="font-family:monospace;color:#94a3b8;">#${i + 1}</span></td>
+      <td>
+        <div style="font-weight:700;color:#fff;">${c.name}</div>
+        <div style="font-size:0.75rem;color:#64748b;">${c.email || 'N/A'}</div>
+      </td>
+      <td>${c.phone}</td>
+      <td>${c.city || '-'}</td>
+      <td><strong style="color:#10b981;">Rs. ${(c.totalSpent || 0).toLocaleString()}</strong></td>
+      <td><span style="font-size:0.8rem;color:#64748b;">${c.lastOrder ? new Date(c.lastOrder).toLocaleDateString('en-GB') : '-'}</span></td>
+    </tr>
+  `).join('');
+}
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+function getStatusClass(status) {
+  switch ((status || '').toLowerCase()) {
+    case 'delivered': return 'delivered';
+    case 'shipped': case 'out for delivery': return 'shipped';
+    case 'cancelled': return 'cancelled';
+    default: return 'pending';
+  }
+}

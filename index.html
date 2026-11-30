@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gul Foods | Pure Quality Food Products Since 1990 - Official Store</title>
+  <meta name="description" content="Discover Gul Foods official range of 60 pure products: Real Chicken Soup Stock, Tomato Ketchup, Chilli Garlic Sauce, Authentic Chinese Sauces, Mayonnaise, Royal Biryani Masala, and Traditional Pickles.">
+  <link rel="icon" href="assets/images/gul_sauces_lineup.png" type="image/png">
+
+  <!-- Font Awesome 6 Pro Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Core Design System CSS -->
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="announcement-bar">
+    <div class="container announcement-inner">
+      <div class="announcement-ticker">
+        <span class="highlight">Heritage Since 1990</span>
+        <span>✨ 100% Halal Certified Pure Spices & Condiments | Free Delivery on Orders Over Rs. 2,500</span>
+      </div>
+      <div class="announcement-links">
+        <a href="tel:+923001234567" class="announcement-link">
+          <i class="fa-solid fa-phone"></i> +92 300 1234567
+        </a>
+        <a href="https://wa.me/923001234567?text=Hello%20Gul%20Foods" target="_blank" class="announcement-link">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp Help
+        </a>
+        <a href="admin.html" class="announcement-link" style="color: #fde047; font-weight: 700;">
+          <i class="fa-solid fa-lock"></i> Admin Portal
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="site-header" id="site-header">
+    <div class="container navbar">
+      
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-logo" id="brand-logo-btn">
+        <div class="brand-emblem">
+          <span>Gul</span>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">
+            GUL FOODS <span class="reg">®</span>
+          </div>
+          <span class="brand-tagline">Taste of Purity • Since 1990</span>
+        </div>
+      </a>
+
+      <!-- Live Search Bar -->
+      <div class="search-container">
+        <div class="search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="main-search-input" placeholder="Search 60 products (e.g., soup stock, ketchup, biryani masala...)" autocomplete="off">
+          <button class="search-clear-btn" id="search-clear-btn" title="Clear search">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <!-- Live Autocomplete Preview -->
+        <div class="search-dropdown" id="search-dropdown-menu"></div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="#hero-section" class="nav-link active">Home</a></li>
+          <li><a href="#catalog-section" class="nav-link">Products (60)</a></li>
+          <li><a href="#recipes-section" class="nav-link">Gul Rasoi <span class="nav-badge-hot">Recipes</span></a></li>
+          <li><a href="#b2b-section" class="nav-link">Wholesale / B2B</a></li>
+          <li><a href="#" class="nav-link track-order-trigger">Track Order</a></li>
+        </ul>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="nav-actions">
+        <!-- Wishlist Button -->
+        <button class="action-btn" id="nav-wishlist-btn" title="Wishlist">
+          <i class="fa-regular fa-heart"></i>
+          <span class="badge-count wishlist-badge-count" style="display:none;">0</span>
+        </button>
+
+        <!-- Cart Trigger Button -->
+        <button class="action-btn cart-trigger" id="nav-cart-btn" title="View Cart">
+          <i class="fa-solid fa-basket-shopping"></i>
+          <span class="cart-total-text cart-nav-total">Rs. 0</span>
+          <span class="badge-count cart-badge-count" style="display:none;">0</span>
+        </button>
+
+        <!-- Admin Portal Direct Link -->
+        <a href="admin.html" class="admin-portal-link" title="Open Management Dashboard">
+          <i class="fa-solid fa-gauge-high"></i> Admin
+        </a>
+
+        <!-- Mobile Nav Toggle -->
+        <button class="mobile-nav-toggle" id="mobile-nav-btn" aria-label="Toggle Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-nav-backdrop" id="mobile-nav-backdrop"></div>
+  <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile Navigation">
+    <div class="mobile-nav-header">
+      <div class="brand-logo">
+        <div class="brand-emblem"><span>Gul</span></div>
+        <div class="brand-text">
+          <div class="brand-name">GUL FOODS <span class="reg">®</span></div>
+        </div>
+      </div>
+      <button class="mobile-nav-close" id="mobile-nav-close-btn" aria-label="Close menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="mobile-nav-links">
+      <a href="#hero-section" class="mobile-nav-link active">
+        <i class="fa-solid fa-house"></i> Home
+      </a>
+      <a href="#catalog-section" class="mobile-nav-link">
+        <i class="fa-solid fa-boxes-stacked"></i> Products (60)
+      </a>
+      <a href="#recipes-section" class="mobile-nav-link">
+        <i class="fa-solid fa-kitchen-set"></i> Gul Rasoi Recipes
+      </a>
+      <a href="#b2b-section" class="mobile-nav-link">
+        <i class="fa-solid fa-handshake"></i> Wholesale / B2B
+      </a>
+      <a href="#" class="mobile-nav-link track-order-trigger">
+        <i class="fa-solid fa-location-crosshairs"></i> Track My Order
+      </a>
+      <a href="admin.html" class="mobile-nav-link">
+        <i class="fa-solid fa-gauge-high"></i> Admin Portal
+      </a>
+    </div>
+
+    <div class="mobile-nav-footer">
+      <a href="https://wa.me/923001234567" target="_blank" class="btn-primary" style="width:100%; justify-content:center;">
+        <i class="fa-brands fa-whatsapp"></i> WhatsApp Us
+      </a>
+      <div style="text-align:center; color:#64748b; font-size:0.78rem; margin-top:12px;">
+        <i class="fa-solid fa-phone"></i> +92 300 1234567
+      </div>
+    </div>
+  </nav>
+
+  <!-- Wishlist Slide-Over Drawer -->
+  <div class="wishlist-backdrop" id="wishlist-backdrop"></div>
+  <aside class="wishlist-drawer" id="wishlist-drawer">
+    <div class="wishlist-drawer-header">
+      <h3>
+        <i class="fa-solid fa-heart"></i>
+        My Wishlist <span class="wishlist-badge-count" style="background:#c8102e;color:#fff;font-size:0.75rem;padding:2px 8px;border-radius:9999px;margin-left:4px;display:none;">0</span>
+      </h3>
+      <button class="drawer-close-btn" id="wishlist-close-btn" aria-label="Close wishlist">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="wishlist-drawer-body" id="wishlist-items-container">
+      <!-- Injected by app.js -->
+    </div>
+  </aside>
+
+  <!-- Hero Banner Showcase -->
+  <section class="hero-section" id="hero-section">
+    <div class="hero-glow-1"></div>
+    <div class="hero-glow-2"></div>
+    
+    <div class="container hero-grid">
+      
+      <!-- Hero Left Copy -->
+      <div class="hero-content">
+        <div class="hero-pill-badge">
+          <i class="fa-solid fa-award"></i>
+          <span>Pakistan's Most Trusted Pure Food Brand</span>
+        </div>
+
+        <h1 class="hero-title">
+          Taste of Pure Tradition <br>
+          <span class="highlight-red">Gul Foods</span> <span class="highlight-gold">Since 1990</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          From our iconic <strong>Real Chicken Soup Stock</strong> and rich sun-ripened <strong>Tomato Ketchup</strong> to aromatic <strong>Dum Biryani Masalas</strong> and pure ground spices. Made with unadulterated ingredients for homes, restaurants, and catering banquets.
+        </p>
+
+        <!-- Hero Stats Row -->
+        <div class="hero-stats-row">
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">34+</span>
+            <span class="hero-stat-label">Years Heritage</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">60</span>
+            <span class="hero-stat-label">Authentic Items</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">100%</span>
+            <span class="hero-stat-label">Halal & Pure</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">500k+</span>
+            <span class="hero-stat-label">Happy Kitchens</span>
+          </div>
+        </div>
+
+        <!-- Hero CTAs -->
+        <div class="hero-cta-group">
+          <a href="#catalog-section" class="btn-primary">
+            <i class="fa-solid fa-fire"></i> Shop All 60 Products
+          </a>
+          <a href="#b2b-section" class="btn-secondary">
+            <i class="fa-solid fa-truck-ramp-box"></i> Wholesale & B2B Inquiry
+          </a>
+        </div>
+      </div>
+
+      <!-- Hero Right Visual Showcase -->
+      <div class="hero-visual-card">
+        <div class="hero-main-img-wrap">
+          <img src="assets/images/hero_culinary_feast.jpg" alt="Gul Foods Culinary Spread">
+        </div>
+
+        <!-- Floating Flagship Product: Chicken Soup Stock (As in User Image 1) -->
+        <div class="floating-product-card" id="float-soup-stock-card">
+          <img src="assets/images/gul_chicken_soup_stock.jpg" alt="Gul Chicken Soup Stock">
+          <div class="float-info">
+            <h4>Gul Chicken Soup Stock</h4>
+            <div style="font-size:0.75rem; color:#64748b;">With Real Chicken Extract</div>
+            <div class="float-price">
+              Rs. 70 <span class="mrp">Rs. 90</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Trust Pill -->
+        <div class="floating-trust-pill">
+          <i class="fa-solid fa-shield-halved"></i> ISO 9001 & Halal
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Trust Bar Strip -->
+  <section class="trust-strip">
+    <div class="container trust-strip-grid">
+      <div class="trust-item">
+        <div class="trust-icon-box"><i class="fa-solid fa-award"></i></div>
+        <div class="trust-text">
+          <h4>100% Pure & Halal</h4>
+          <p>Strict quality control since 1990</p>
+        </div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon-box"><i class="fa-solid fa-truck-fast"></i></div>
+        <div class="trust-text">
+          <h4>Free Express Delivery</h4>
+          <p>On orders above Rs. 2,500</p>
+        </div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon-box"><i class="fa-solid fa-boxes-packing"></i></div>
+        <div class="trust-text">
+          <h4>60 Full SKU Catalog</h4>
+          <p>Retail pouches to 5kg catering cans</p>
+        </div>
+      </div>
+      <div class="trust-item">
+        <div class="trust-icon-box"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+        <div class="trust-text">
+          <h4>Cash on Delivery (COD)</h4>
+          <p>Plus JazzCash, EasyPaisa & Cards</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Flash Deal & Promo Bar with Live Countdown -->
+  <section style="background: linear-gradient(90deg, #1e293b, #0f172a); color: #fff; padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div class="container" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <span style="background: #ef4444; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 4px; text-transform: uppercase;">Limited Offer</span>
+        <span style="font-size: 0.95rem; font-weight: 600;">Use coupon code <strong style="color: #fbbf24; font-family: monospace; font-size: 1.1rem; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px;">GUL10</strong> for flat 10% OFF!</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 0.88rem;">
+        <span style="color: #94a3b8;"><i class="fa-regular fa-clock"></i> Deal Expires In:</span>
+        <div style="display: flex; gap: 6px; font-weight: 800; font-family: monospace; font-size: 1rem;">
+          <span id="deal-hours" style="background: #334155; padding: 4px 8px; border-radius: 4px;">14</span>:
+          <span id="deal-mins" style="background: #334155; padding: 4px 8px; border-radius: 4px;">45</span>:
+          <span id="deal-secs" style="background: #334155; padding: 4px 8px; border-radius: 4px;">20</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Catalog Section -->
+  <section class="category-section" id="catalog-section">
+    <div class="container">
+      
+      <div class="section-head">
+        <div>
+          <div class="section-subhead">
+            <i class="fa-solid fa-sparkles"></i> Pure & Fresh Ingredients
+          </div>
+          <h2 class="section-title">The Complete Gul Foods Collection</h2>
+        </div>
+      </div>
+
+      <!-- Category Filter Pills Bar -->
+      <div class="category-pills-bar" id="category-pills-container">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+
+      <!-- Catalog Toolbar (Counter, Sort, View Layouts) -->
+      <div class="catalog-toolbar">
+        <div class="catalog-info-count" id="catalog-total-count">
+          Showing 60 items
+        </div>
+
+        <div class="catalog-filters-right">
+          <!-- Sort dropdown -->
+          <div class="custom-select-wrap">
+            <select id="catalog-sort-select">
+              <option value="featured">Sort by: Featured</option>
+              <option value="popular">Sort by: Most Popular</option>
+              <option value="rating">Sort by: Top Rated</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Alphabetical: A - Z</option>
+            </select>
+            <i class="fa-solid fa-chevron-down arrow-icon"></i>
+          </div>
+
+          <!-- Price Range Filter -->
+          <div class="price-filter-bar">
+            <label>Rs.</label>
+            <input type="number" class="price-input" id="price-filter-min" placeholder="Min" min="0">
+            <label>–</label>
+            <input type="number" class="price-input" id="price-filter-max" placeholder="Max" min="0">
+            <button class="btn-price-apply" id="btn-apply-price-filter">Go</button>
+            <button class="btn-price-clear" id="btn-clear-price-filter" title="Clear price filter">✕</button>
+          </div>
+
+          <!-- View Mode Toggles -->
+          <div class="view-mode-buttons">
+            <button class="view-btn active" data-view-mode="grid-4" title="4 Columns Grid">
+              <i class="fa-solid fa-grip"></i>
+            </button>
+            <button class="view-btn" data-view-mode="grid-3" title="3 Columns Grid">
+              <i class="fa-solid fa-border-all"></i>
+            </button>
+            <button class="view-btn" data-view-mode="list" title="List View">
+              <i class="fa-solid fa-list"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Products Grid -->
+      <div class="products-grid" id="products-grid-container">
+        <!-- 60 Product cards rendered dynamically by app.js -->
+      </div>
+
+      <!-- Load More / View All Button -->
+      <div style="text-align: center; margin: 20px 0 60px;">
+        <button class="btn-primary" id="btn-load-more" style="padding: 14px 36px;">
+          View All 60 Items
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Recipe Kitchen Section ("Gul Rasoi / Master Chef") -->
+  <section class="recipes-section" id="recipes-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-subhead">
+            <i class="fa-solid fa-kitchen-set"></i> Gul Rasoi Kitchen
+          </div>
+          <h2 class="section-title">Cook Restaurant-Grade Dishes at Home</h2>
+        </div>
+      </div>
+
+      <div class="recipes-grid" id="recipes-container">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- B2B & Wholesale Distribution Portal -->
+  <section class="b2b-section" id="b2b-section">
+    <div class="container b2b-grid">
+      
+      <!-- B2B Info Column -->
+      <div class="b2b-info-col">
+        <span style="color: #f59e0b; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.82rem; display: block; margin-bottom: 8px;">
+          Commercial Food Service & Wholesale
+        </span>
+        <h2>Partner with Gul Foods for Your Restaurant or Retail Chain</h2>
+        <p>
+          We supply leading hotels, catering banquets, Chinese diners, fast-food chains, and retail supermarkets across Pakistan and overseas export markets. Get direct factory pricing on our 5kg Jerry Cans, 4kg Mayonnaise Buckets, and bulk spice sacks.
+        </p>
+
+        <div class="b2b-features-list">
+          <div class="b2b-feature-item">
+            <i class="fa-solid fa-check"></i>
+            <span>Direct Manufacturer Pricing & Volume Tier Discounts</span>
+          </div>
+          <div class="b2b-feature-item">
+            <i class="fa-solid fa-check"></i>
+            <span>Dedicated Account Manager & Priority Logistics</span>
+          </div>
+          <div class="b2b-feature-item">
+            <i class="fa-solid fa-check"></i>
+            <span>Custom Bulk Packaging (Jerry Cans, Buckets, Sacks)</span>
+          </div>
+          <div class="b2b-feature-item">
+            <i class="fa-solid fa-check"></i>
+            <span>ISO 9001 & 100% Halal Certified Quality Assurance</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 14px; align-items: center;">
+          <a href="https://wa.me/923001234567?text=Hello%20Gul%20Foods%20Wholesale%20Team" target="_blank" class="btn-primary" style="background: #25d366; box-shadow: 0 4px 14px rgba(37,211,102,0.4);">
+            <i class="fa-brands fa-whatsapp" style="font-size: 1.2rem;"></i> WhatsApp Wholesale Desk
+          </a>
+          <span style="color: #94a3b8; font-size: 0.88rem;">Direct Response within 30 mins</span>
+        </div>
+      </div>
+
+      <!-- B2B Inquiry Form Card -->
+      <div class="b2b-form-card">
+        <h3>Request Wholesale Quotation</h3>
+        <p class="form-desc">Fill out this quick form for instant bulk price list and distributor catalog.</p>
+
+        <form id="b2b-inquiry-form">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Business / Company Name *</label>
+              <input type="text" id="b2b-company" class="form-control" placeholder="e.g. Spice Palace Restaurant" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contact Person *</label>
+              <input type="text" id="b2b-contact" class="form-control" placeholder="Your Full Name" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Phone / WhatsApp Number *</label>
+              <input type="tel" id="b2b-phone" class="form-control" placeholder="+92 300 0000000" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" id="b2b-email" class="form-control" placeholder="info@yourcompany.com">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Business Type</label>
+            <select id="b2b-business-type" class="form-control">
+              <option value="Restaurant / Fast Food Cafe">Restaurant / Fast Food Cafe</option>
+              <option value="Catering / Wedding Banquets">Catering / Wedding Banquets</option>
+              <option value="Supermarket / Retail Grocery">Supermarket / Retail Grocery</option>
+              <option value="Wholesale Distributor / Exporter">Wholesale Distributor / Exporter</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Items of Interest & Estimated Monthly Volume</label>
+            <textarea id="b2b-message" class="form-control" rows="3" placeholder="e.g., Interested in Chicken Soup Stock 1kg tub and Chilli Garlic 5kg Jerry Cans, 200 units monthly..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-b2b-submit">
+            <i class="fa-solid fa-paper-plane"></i> Submit Wholesale Inquiry
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Brand Heritage & Quality Story -->
+  <section style="padding: 80px 0; background: #faf8f5;">
+    <div class="container" style="max-width: 1000px; text-align: center;">
+      <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--color-primary-subtle); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 20px;">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+      <h2 style="font-family: var(--font-serif); font-size: 2.4rem; font-weight: 800; color: #0f172a; margin-bottom: 16px;">
+        The Gul Foods Promise of Pure Culinary Excellence
+      </h2>
+      <p style="font-size: 1.05rem; color: #475569; line-height: 1.8; margin-bottom: 30px;">
+        Founded in 1990, Gul Foods has remained unwavering in its commitment: never compromise on purity. While modern markets are filled with artificial thickeners and flavor imitations, our chicken soup stock uses genuine chicken extract, our ketchup is slow-simmered from field-ripe tomatoes, and our spices are cold-ground to preserve their precious natural essential oils.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; font-size: 0.95rem; font-weight: 700; color: #0f172a;">
+        <span><i class="fa-solid fa-check" style="color: #10b981;"></i> 0% Artificial Fillers</span>
+        <span><i class="fa-solid fa-check" style="color: #10b981;"></i> Laboratory Tested Purity</span>
+        <span><i class="fa-solid fa-check" style="color: #10b981;"></i> Modern Hygienic Packaging</span>
+        <span><i class="fa-solid fa-check" style="color: #10b981;"></i> 34+ Years Tradition</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide-Over Cart Drawer -->
+  <div class="drawer-backdrop" id="cart-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer">
+    <div class="cart-drawer-header">
+      <h3>
+        <i class="fa-solid fa-basket-shopping" style="color: var(--color-primary);"></i>
+        Your Cart (<span class="cart-badge-count">0</span>)
+      </h3>
+      <button class="drawer-close-btn cart-close-trigger" aria-label="Close cart">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Free Delivery Progress Meter -->
+    <div class="free-shipping-meter">
+      <div class="meter-text" id="shipping-meter-text">
+        Add Rs. 2,500 more for FREE Delivery!
+      </div>
+      <div class="meter-bar">
+        <div class="meter-progress" id="shipping-meter-progress"></div>
+      </div>
+    </div>
+
+    <!-- Items List -->
+    <div class="cart-drawer-body" id="cart-items-list">
+      <!-- Cart items injected by app.js -->
+    </div>
+
+    <!-- Cart Footer & Checkout -->
+    <div class="cart-drawer-footer">
+      <!-- Promo code input -->
+      <div class="coupon-input-wrap">
+        <input type="text" id="cart-coupon-input" placeholder="Promo code (e.g. GUL10)">
+        <button class="btn-apply-coupon" id="btn-apply-cart-coupon">Apply</button>
+      </div>
+
+      <div class="cart-summary-line">
+        <span>Subtotal</span>
+        <strong id="cart-subtotal-val">Rs. 0</strong>
+      </div>
+      <div class="cart-summary-line">
+        <span>Estimated Delivery Fee</span>
+        <strong id="cart-shipping-val">Rs. 200</strong>
+      </div>
+      <div class="cart-summary-line" id="cart-discount-row" style="display:none; color:#10b981;">
+        <span>Promo Discount</span>
+        <strong id="cart-discount-val">-Rs. 0</strong>
+      </div>
+      <div class="cart-summary-line total">
+        <span>Grand Total</span>
+        <span class="total-amount" id="cart-total-val">Rs. 0</span>
+      </div>
+
+      <button class="btn-checkout-drawer" id="btn-drawer-checkout">
+        <i class="fa-solid fa-lock"></i> Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Quick View Modal -->
+  <div class="modal-backdrop" id="quickview-modal">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="quickview-content"></div>
+    </div>
+  </div>
+
+  <!-- Multi-Step Checkout Modal -->
+  <div class="modal-backdrop" id="checkout-modal">
+    <div class="modal-dialog" style="max-width: 820px;">
+      <button class="modal-close-btn" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      
+      <div style="padding: 32px;">
+        <h2 style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;">
+          Express Checkout
+        </h2>
+        <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 24px;">
+          Enter your delivery details. Cash on Delivery and online payments available.
+        </p>
+
+        <form id="checkout-form">
+          <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px;">
+            
+            <!-- Left: Delivery Details -->
+            <div>
+              <h4 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+                1. Delivery & Contact Information
+              </h4>
+
+              <div class="form-group">
+                <label class="form-label" style="color: #1e293b;">Full Name *</label>
+                <input type="text" id="chk-full-name" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" placeholder="Muhammad Ali" required>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" style="color: #1e293b;">Phone Number (+92) *</label>
+                  <input type="tel" id="chk-phone" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" placeholder="0300 1234567" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" style="color: #1e293b;">Email Address</label>
+                  <input type="email" id="chk-email" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" placeholder="ali@gmail.com">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" style="color: #1e293b;">City *</label>
+                <select id="chk-city" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" required>
+                  <option value="Karachi">Karachi</option>
+                  <option value="Lahore">Lahore</option>
+                  <option value="Islamabad">Islamabad</option>
+                  <option value="Rawalpindi">Rawalpindi</option>
+                  <option value="Faisalabad">Faisalabad</option>
+                  <option value="Multan">Multan</option>
+                  <option value="Peshawar">Peshawar</option>
+                  <option value="Quetta">Quetta</option>
+                  <option value="Sialkot">Sialkot</option>
+                  <option value="Gujranwala">Gujranwala</option>
+                  <option value="Hyderabad">Hyderabad</option>
+                  <option value="Other City in Pakistan">Other City in Pakistan</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" style="color: #1e293b;">Full Street Address *</label>
+                <textarea id="chk-address" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" rows="2" placeholder="House #, Street #, Sector / Area" required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" style="color: #1e293b;">Special Instructions / Delivery Notes</label>
+                <input type="text" id="chk-notes" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" placeholder="e.g. Call before delivery, landmark near mosque">
+              </div>
+
+              <h4 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin: 20px 0 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
+                2. Select Payment Method
+              </h4>
+
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <label style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; cursor: pointer;">
+                  <input type="radio" name="payment-method" value="Cash on Delivery" checked>
+                  <strong style="color: #0f172a;">Cash on Delivery (COD)</strong>
+                  <span style="margin-left: auto; color: #64748b; font-size: 0.8rem;">Pay at doorstep</span>
+                </label>
+
+                <label style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; cursor: pointer;">
+                  <input type="radio" name="payment-method" value="JazzCash / EasyPaisa">
+                  <strong style="color: #0f172a;">JazzCash / EasyPaisa</strong>
+                  <span style="margin-left: auto; color: #10b981; font-size: 0.8rem; font-weight: 700;">Instant Mobile Transfer</span>
+                </label>
+
+                <label style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; cursor: pointer;">
+                  <input type="radio" name="payment-method" value="Credit / Debit Card">
+                  <strong style="color: #0f172a;">Visa / Mastercard / UnionPay</strong>
+                  <span style="margin-left: auto; color: #2563eb; font-size: 0.8rem;">Secure Online</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Right: Order Summary -->
+            <div style="background: #faf8f5; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column;">
+              <h4 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 14px;">
+                Order Summary
+              </h4>
+
+              <div id="checkout-order-summary-items" style="max-height: 220px; overflow-y: auto; margin-bottom: 16px;">
+                <!-- items injected -->
+              </div>
+
+              <div style="margin-top: auto; border-top: 1px solid #e2e8f0; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Subtotal:</span>
+                  <strong id="chk-subtotal-val">Rs. 0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span>Shipping:</span>
+                  <strong id="chk-shipping-val">Rs. 200</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; color: #10b981;">
+                  <span>Discount:</span>
+                  <strong id="chk-discount-val">Rs. 0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 800; color: var(--color-primary); padding-top: 10px; border-top: 1px dashed #cbd5e1;">
+                  <span>Total:</span>
+                  <span id="chk-total-val">Rs. 0</span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary" style="margin-top: 20px; width: 100%; justify-content: center; font-size: 1.05rem;">
+                <i class="fa-solid fa-circle-check"></i> Confirm & Place Order
+              </button>
+            </div>
+
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Order Success Confirmation Modal -->
+  <div class="modal-backdrop" id="order-success-modal">
+    <div class="modal-dialog" style="max-width: 580px;">
+      <button class="modal-close-btn" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="order-success-details" style="padding: 30px;"></div>
+    </div>
+  </div>
+
+  <!-- Order Tracking Modal -->
+  <div class="modal-backdrop" id="tracking-modal">
+    <div class="modal-dialog" style="max-width: 650px;">
+      <button class="modal-close-btn" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div style="padding: 32px;">
+        <h2 style="font-family: var(--font-serif); font-size: 1.6rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;">
+          <i class="fa-solid fa-location-crosshairs" style="color: var(--color-primary);"></i> Track Your Gul Foods Order
+        </h2>
+        <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 20px;">
+          Enter your Order Tracking ID received upon checkout (e.g. <code>GUL-2026-101</code>)
+        </p>
+
+        <div style="display: flex; gap: 10px;">
+          <input type="text" id="tracking-order-input" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1; font-family:monospace; font-weight:700;" placeholder="GUL-2026-101">
+          <button class="btn-primary" id="btn-lookup-order">Track</button>
+        </div>
+
+        <div id="tracking-result-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipe Details Modal -->
+  <div class="modal-backdrop" id="recipe-modal">
+    <div class="modal-dialog" style="max-width: 720px;">
+      <button class="modal-close-btn" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="recipe-modal-content" style="padding: 30px;"></div>
+    </div>
+  </div>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      
+      <!-- Brand Column -->
+      <div class="footer-col">
+        <div class="brand-logo" style="margin-bottom: 16px;">
+          <div class="brand-emblem"><span>Gul</span></div>
+          <div class="brand-text">
+            <div class="brand-name" style="color: #fff;">GUL FOODS <span class="reg">®</span></div>
+            <span class="brand-tagline" style="color: #94a3b8;">Taste of Purity Since 1990</span>
+          </div>
+        </div>
+        <p style="font-size: 0.9rem; line-height: 1.7; color: #94a3b8; margin-bottom: 20px;">
+          Pakistan's premier FMCG food brand producing pure real chicken soup stock, authentic Chinese condiments, premium mayonnaise, recipe spice mixes, and traditional pickles.
+        </p>
+        <div style="display: flex; gap: 12px; font-size: 1.2rem;">
+          <a href="#" style="color: #94a3b8;"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#" style="color: #94a3b8;"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" style="color: #94a3b8;"><i class="fa-brands fa-youtube"></i></a>
+          <a href="https://wa.me/923001234567" style="color: #25d366;"><i class="fa-brands fa-whatsapp"></i></a>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="footer-col">
+        <h4>Explore Products</h4>
+        <ul class="footer-links">
+          <li><a href="#catalog-section">Chicken Soup Stocks</a></li>
+          <li><a href="#catalog-section">Tomato Ketchup & Sauces</a></li>
+          <li><a href="#catalog-section">Real Mayonnaise & Dips</a></li>
+          <li><a href="#catalog-section">Royal Biryani Masalas</a></li>
+          <li><a href="#catalog-section">Pure Ground Haldi & Mirch</a></li>
+          <li><a href="#catalog-section">Commercial 5kg Bulk Packs</a></li>
+        </ul>
+      </div>
+
+      <!-- Customer Care -->
+      <div class="footer-col">
+        <h4>Customer Services</h4>
+        <ul class="footer-links">
+          <li><a href="#" class="track-order-trigger">Track Your Order</a></li>
+          <li><a href="#recipes-section">Master Chef Recipes</a></li>
+          <li><a href="#b2b-section">Wholesale Inquiries</a></li>
+          <li><a href="admin.html">Admin Command Center</a></li>
+          <li><a href="#">Halal & ISO Certifications</a></li>
+          <li><a href="#">Privacy & Return Policy</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="footer-col">
+        <h4>Head Office & Factory</h4>
+        <div style="font-size: 0.88rem; line-height: 1.7; color: #94a3b8;">
+          <p><i class="fa-solid fa-location-dot" style="color: var(--color-primary); margin-right: 8px;"></i> Gul Foods Industrial Estate, Plot 42-B, Sector 15, Korangi Industrial Area, Karachi, Pakistan</p>
+          <p style="margin-top: 10px;"><i class="fa-solid fa-phone" style="color: var(--color-primary); margin-right: 8px;"></i> +92 300 1234567 / (021) 35000000</p>
+          <p style="margin-top: 10px;"><i class="fa-solid fa-envelope" style="color: var(--color-primary); margin-right: 8px;"></i> info@gulfoods.com.pk</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="container footer-bottom">
+      <div>© 1990 - 2026 Gul Foods (Pvt) Limited. All Rights Reserved.</div>
+      <div style="display: flex; gap: 20px;">
+        <span>100% Halal Certified</span>
+        <span>ISO 9001:2015</span>
+        <span>Made with Pride in Pakistan 🇵🇰</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Chat Button -->
+  <a href="https://wa.me/923001234567?text=Hello%20Gul%20Foods%20I%20have%20an%20inquiry%20about%20your%20products" target="_blank" class="floating-whatsapp" title="Chat with Gul Foods on WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
+
+  <!-- Application Client Module -->
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
