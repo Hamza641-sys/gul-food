@@ -557,18 +557,11 @@ img {
   min-height: 92vh;
   display: flex;
   align-items: center;
-}
-
-/* Background image layer */
-.hero-section::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url('assets/images/hero_culinary_feast.jpg');
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  z-index: 0;
+  /* Fallback dark bg if image fails */
+  background-color: #090e17;
 }
 
 /* Dark overlay so text is readable */
@@ -579,8 +572,8 @@ img {
   background: linear-gradient(
     105deg,
     rgba(9, 14, 23, 0.90) 0%,
-    rgba(9, 14, 23, 0.75) 55%,
-    rgba(9, 14, 23, 0.40) 100%
+    rgba(9, 14, 23, 0.72) 55%,
+    rgba(9, 14, 23, 0.45) 100%
   );
   z-index: 1;
 }
