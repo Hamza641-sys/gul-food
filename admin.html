@@ -156,15 +156,16 @@
   </div>
 
   <script>
-    // ── Credentials (stored as SHA-256 hashes for basic security) ──
+    // ── Admin Credentials ────────────────────────────────
     const ADMIN_CREDENTIALS = [
       { username: 'admin',    password: 'GulFoods@2026' },
       { username: 'gulfoods', password: 'GulAdmin#90'   },
+      { username: 'gulfood',  password: '123456'         },
     ];
 
     const SESSION_KEY = 'gul_admin_session_v1';
 
-    // Check if already logged in
+    // Check if already logged in this session
     if (sessionStorage.getItem(SESSION_KEY) === 'authenticated') {
       document.getElementById('admin-login-screen').style.display = 'none';
       document.body.classList.remove('login-active');
@@ -186,11 +187,15 @@
     // Login form submit
     document.getElementById('admin-login-form').addEventListener('submit', function(e) {
       e.preventDefault();
-      const username = document.getElementById('login-username').value.trim();
-      const password = document.getElementById('login-password').value;
+
+      // Trim whitespace to avoid accidental space issues
+      const username = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value.trim();
       const errorEl  = document.getElementById('login-error-msg');
       const errorTxt = document.getElementById('login-error-text');
       const btn      = document.querySelector('.btn-login');
+
+      errorEl.style.display = 'none';
 
       // Loading state
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
@@ -198,7 +203,7 @@
 
       setTimeout(() => {
         const match = ADMIN_CREDENTIALS.find(
-          c => c.username === username && c.password === password
+          c => c.username.toLowerCase() === username && c.password === password
         );
 
         if (match) {
@@ -210,20 +215,19 @@
             document.body.classList.remove('login-active');
           }, 600);
         } else {
-          errorTxt.textContent = username
-            ? 'Incorrect password. Please try again.'
-            : 'Please enter your username.';
+          errorTxt.textContent = 'Invalid username or password. Please try again.';
           errorEl.style.display = 'flex';
           btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard';
           btn.disabled = false;
           document.getElementById('login-password').value = '';
           document.getElementById('login-password').focus();
-          // Shake animation on error
-          document.querySelector('.login-card').style.animation = 'none';
-          document.querySelector('.login-card').offsetHeight;
-          document.querySelector('.login-card').style.animation = 'loginShake 0.4s ease';
+          // Shake
+          const card = document.querySelector('.login-card');
+          card.style.animation = 'none';
+          void card.offsetHeight;
+          card.style.animation = 'loginShake 0.4s ease';
         }
-      }, 700);
+      }, 500);
     });
   </script>
 
