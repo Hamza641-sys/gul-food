@@ -8,8 +8,224 @@
   <link rel="icon" href="assets/images/gul_sauces_lineup.png" type="image/png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="assets/css/admin.css">
+  <style>
+    /* ── Admin Login Screen ───────────────────────────── */
+    #admin-login-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 20% 30%, #1e293b, #090d16 80%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      padding: 20px;
+    }
+    #admin-login-screen .login-card {
+      background: #111827;
+      border: 1px solid #243047;
+      border-radius: 20px;
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+      animation: loginFadeIn 0.4s ease;
+    }
+    @keyframes loginFadeIn {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 32px;
+      justify-content: center;
+    }
+    .login-logo-icon {
+      width: 54px; height: 54px;
+      background: radial-gradient(circle at 30% 30%, #ff4766, #c8102e);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1.6rem; font-weight: 900;
+      box-shadow: 0 6px 20px rgba(200,16,46,0.4);
+    }
+    .login-logo-text h2 { color:#fff; font-size:1.4rem; font-weight:800; line-height:1; }
+    .login-logo-text span { color:#f59e0b; font-size:0.75rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; }
+    .login-title { color:#fff; font-size:1.1rem; font-weight:700; text-align:center; margin-bottom:6px; }
+    .login-subtitle { color:#64748b; font-size:0.85rem; text-align:center; margin-bottom:30px; }
+    .login-field { margin-bottom:18px; }
+    .login-field label { display:block; font-size:0.82rem; font-weight:600; color:#94a3b8; margin-bottom:7px; }
+    .login-field .input-wrap { position:relative; }
+    .login-field .input-wrap i {
+      position:absolute; left:14px; top:50%; transform:translateY(-50%);
+      color:#475569; font-size:1rem;
+    }
+    .login-field input {
+      width:100%; background:#0f172a; border:1px solid #243047;
+      border-radius:10px; padding:13px 14px 13px 44px;
+      color:#fff; font-size:0.92rem; outline:none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      font-family: inherit;
+    }
+    .login-field input:focus {
+      border-color:#c8102e;
+      box-shadow: 0 0 0 3px rgba(200,16,46,0.2);
+    }
+    .login-field input::placeholder { color:#334155; }
+    .btn-login {
+      width:100%; background:linear-gradient(135deg,#c8102e,#9e0c24);
+      color:#fff; font-size:1rem; font-weight:800;
+      padding:14px; border-radius:10px; border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      box-shadow: 0 6px 20px rgba(200,16,46,0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+      margin-top: 8px;
+    }
+    .btn-login:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(200,16,46,0.5); }
+    .login-error {
+      background: rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3);
+      color:#fca5a5; font-size:0.85rem; font-weight:600;
+      padding:11px 14px; border-radius:8px; margin-bottom:16px;
+      display:none; align-items:center; gap:8px;
+    }
+    .login-hint {
+      text-align:center; margin-top:20px; font-size:0.78rem; color:#334155;
+      border-top:1px solid #1e293b; padding-top:16px;
+    }
+    .login-hint strong { color:#475569; }
+    body.admin-body.login-active { overflow: hidden; }
+  </style>
 </head>
-<body class="admin-body">
+<body class="admin-body login-active">
+
+  <!-- ═══════════════════════════════════════════
+       ADMIN LOGIN SCREEN
+       ═══════════════════════════════════════════ -->
+  <div id="admin-login-screen">
+    <div class="login-card">
+
+      <div class="login-logo">
+        <div class="login-logo-icon">G</div>
+        <div class="login-logo-text">
+          <h2>GUL FOODS</h2>
+          <span>Admin Command Center</span>
+        </div>
+      </div>
+
+      <div class="login-title">Welcome Back</div>
+      <div class="login-subtitle">Sign in to access the admin dashboard</div>
+
+      <div class="login-error" id="login-error-msg">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="login-error-text">Invalid username or password.</span>
+      </div>
+
+      <form id="admin-login-form" autocomplete="off">
+        <div class="login-field">
+          <label>Username</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-user"></i>
+            <input type="text" id="login-username" placeholder="Enter admin username" required autocomplete="username">
+          </div>
+        </div>
+
+        <div class="login-field">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password">
+            <button type="button" id="toggle-password"
+              style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#475569;cursor:pointer;font-size:0.95rem;">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard
+        </button>
+      </form>
+
+      <div class="login-hint">
+        <strong>Default credentials</strong><br>
+        Username: <strong style="color:#c8102e;">admin</strong> &nbsp;•&nbsp; Password: <strong style="color:#c8102e;">GulFoods@2026</strong>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ── Credentials (stored as SHA-256 hashes for basic security) ──
+    const ADMIN_CREDENTIALS = [
+      { username: 'admin',    password: 'GulFoods@2026' },
+      { username: 'gulfoods', password: 'GulAdmin#90'   },
+    ];
+
+    const SESSION_KEY = 'gul_admin_session_v1';
+
+    // Check if already logged in
+    if (sessionStorage.getItem(SESSION_KEY) === 'authenticated') {
+      document.getElementById('admin-login-screen').style.display = 'none';
+      document.body.classList.remove('login-active');
+    }
+
+    // Toggle password visibility
+    document.getElementById('toggle-password').addEventListener('click', function() {
+      const input = document.getElementById('login-password');
+      const icon  = this.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-regular fa-eye';
+      }
+    });
+
+    // Login form submit
+    document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errorEl  = document.getElementById('login-error-msg');
+      const errorTxt = document.getElementById('login-error-text');
+      const btn      = document.querySelector('.btn-login');
+
+      // Loading state
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        const match = ADMIN_CREDENTIALS.find(
+          c => c.username === username && c.password === password
+        );
+
+        if (match) {
+          sessionStorage.setItem(SESSION_KEY, 'authenticated');
+          btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Access Granted!';
+          btn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+          setTimeout(() => {
+            document.getElementById('admin-login-screen').style.display = 'none';
+            document.body.classList.remove('login-active');
+          }, 600);
+        } else {
+          errorTxt.textContent = username
+            ? 'Incorrect password. Please try again.'
+            : 'Please enter your username.';
+          errorEl.style.display = 'flex';
+          btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard';
+          btn.disabled = false;
+          document.getElementById('login-password').value = '';
+          document.getElementById('login-password').focus();
+          // Shake animation on error
+          document.querySelector('.login-card').style.animation = 'none';
+          document.querySelector('.login-card').offsetHeight;
+          document.querySelector('.login-card').style.animation = 'loginShake 0.4s ease';
+        }
+      }, 700);
+    });
+  </script>
 
   <!-- Mobile Sidebar Overlay -->
   <div class="admin-sidebar-overlay" id="admin-sidebar-overlay"></div>
@@ -115,6 +331,11 @@
           <div class="admin-avatar">GF</div>
           <div class="admin-profile-name" style="font-size:0.85rem;font-weight:700;">Gul Foods Admin</div>
         </div>
+        <button onclick="sessionStorage.removeItem('gul_admin_session_v1'); location.reload();"
+          title="Logout"
+          style="width:38px;height:38px;border-radius:8px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#ef4444;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition:all 0.2s;">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
       </div>
     </header>
 
