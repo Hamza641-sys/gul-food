@@ -26,6 +26,7 @@ const state = {
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
+  applyStoredSettings();   // Apply admin-saved settings before anything renders
   initState();
   initCategoryPills();
   initSearchAutocomplete();
@@ -73,8 +74,99 @@ function initState() {
 }
 
 /* ============================================================
-   Header Scroll Effect
+   Apply Admin-Saved Settings to Storefront
+   Reads from localStorage and updates all live page elements
    ============================================================ */
+function applyStoredSettings() {
+  let s;
+  try { s = JSON.parse(localStorage.getItem('gul_foods_settings_v1') || '{}'); } catch(e) { return; }
+  if (!s || Object.keys(s).length === 0) return;
+
+  // ── Hero title ──────────────────────────────────────────────
+  if (s.heroTitle) {
+    const h1 = document.querySelector('.hero-title');
+    if (h1) {
+      h1.innerHTML = `${s.heroTitle.replace('Gul Foods', '<span class="highlight-red">Gul Foods</span>')} <span class="highlight-gold">Since 1990</span>`;
+    }
+  }
+  if (s.heroSubtitle) {
+    const sub = document.querySelector('.hero-subtitle');
+    if (sub) sub.innerHTML = s.heroSubtitle;
+  }
+  if (s.heroBadge) {
+    const badge = document.querySelector('.hero-pill-badge span');
+    if (badge) badge.textContent = s.heroBadge;
+  }
+  if (s.heroCtaText) {
+    const cta = document.querySelector('.hero-cta-group .btn-primary');
+    if (cta) cta.innerHTML = `<i class="fa-solid fa-fire"></i> ${s.heroCtaText}`;
+  }
+  if (s.heroCtaText2) {
+    const cta2 = document.querySelector('.hero-cta-group .btn-secondary');
+    if (cta2) cta2.innerHTML = `<i class="fa-solid fa-truck-ramp-box"></i> ${s.heroCtaText2}`;
+  }
+
+  // ── Hero background image ───────────────────────────────────
+  if (s.heroBgUrl) {
+    const hero = document.getElementById('hero-section');
+    if (hero) hero.style.backgroundImage = `url('${s.heroBgUrl}')`;
+  }
+
+  // ── Hero stats ──────────────────────────────────────────────
+  const stats = document.querySelectorAll('.hero-stat-num');
+  const statVals = [s.statYears, s.statProducts, s.statHalal, s.statKitchens].filter(Boolean);
+  stats.forEach((el, i) => { if (statVals[i]) el.textContent = statVals[i]; });
+
+  // ── Promo / flash deal banner ───────────────────────────────
+  if (s.promoText) {
+    const promoSpan = document.querySelector('.flash-deal-section .promo-text');
+    if (promoSpan) promoSpan.textContent = s.promoText;
+  }
+  if (s.promoCode) {
+    const codeEl = document.querySelector('.flash-deal-section .promo-code-badge');
+    if (codeEl) codeEl.textContent = s.promoCode;
+  }
+
+  // ── WhatsApp floating button ────────────────────────────────
+  if (s.whatsappUrl) {
+    const wa = document.querySelector('.floating-whatsapp');
+    if (wa) wa.href = s.whatsappUrl;
+  }
+
+  // ── Footer ──────────────────────────────────────────────────
+  if (s.footerCopyright) {
+    const copy = document.querySelector('.footer-bottom div:first-child');
+    if (copy) copy.textContent = s.footerCopyright;
+  }
+  if (s.footerTagline) {
+    const ftag = document.querySelector('.footer-col p');
+    if (ftag) ftag.textContent = s.footerTagline;
+  }
+
+  // ── Social links ────────────────────────────────────────────
+  if (s.facebookUrl)  { const el = document.querySelector('a[data-social="fb"]');   if (el) el.href = s.facebookUrl; }
+  if (s.instagramUrl) { const el = document.querySelector('a[data-social="insta"]'); if (el) el.href = s.instagramUrl; }
+  if (s.youtubeUrl)   { const el = document.querySelector('a[data-social="yt"]');   if (el) el.href = s.youtubeUrl; }
+
+  // ── Payment method visibility in checkout ───────────────────
+  if (s.paymentCOD === false) {
+    document.querySelector('label[data-pay="cod"]')?.style.setProperty('display', 'none');
+  }
+  if (s.paymentJazzCash === false) {
+    document.querySelector('label[data-pay="jazz"]')?.style.setProperty('display', 'none');
+  }
+  if (s.paymentCard === false) {
+    document.querySelector('label[data-pay="card"]')?.style.setProperty('display', 'none');
+  }
+
+  // ── JazzCash / EasyPaisa numbers in checkout ────────────────
+  if (s.jazzcashNumber) {
+    const jlabel = document.querySelector('label[data-pay="jazz"] strong');
+    if (jlabel) jlabel.textContent = `JazzCash / EasyPaisa (${s.jazzcashNumber})`;
+  }
+}
+
+
 function initHeaderScroll() {
   const header = document.getElementById('site-header');
   if (!header) return;

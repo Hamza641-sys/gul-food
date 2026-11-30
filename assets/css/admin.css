@@ -1024,3 +1024,47 @@ body.admin-body {
   75%       { transform: translateX(-3px); }
   90%       { transform: translateX(3px); }
 }
+
+/* ── Settings Tab Labels & Hints ────────────────────────────────────────── */
+.set-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-bottom: 6px;
+  letter-spacing: 0.2px;
+}
+
+.set-hint {
+  font-size: 0.75rem;
+  color: #475569;
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+/* Settings card section cards slight left border accent */
+#tab-pane-settings .admin-card {
+  border-left: 3px solid var(--admin-border);
+  transition: border-color 0.2s ease;
+}
+#tab-pane-settings .admin-card:hover {
+  border-left-color: var(--admin-primary);
+}
+
+/* Responsive settings grid */
+@media (max-width: 768px) {
+  #tab-pane-settings .admin-card > div[style*="grid-template-columns:repeat(4"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  #tab-pane-settings .admin-card > div[style*="grid-template-columns:repeat(3"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  #tab-pane-settings .admin-card > div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+@media (max-width: 480px) {
+  #tab-pane-settings .admin-card > div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+}

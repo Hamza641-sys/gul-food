@@ -747,60 +747,283 @@
       </section>
 
       <!-- ==========================================
-           TAB 9: STORE SETTINGS
+           TAB 9: STORE SETTINGS — FULL COMPLETE
            ========================================== -->
       <section class="admin-tab-pane" id="tab-pane-settings">
-        <div class="admin-card" style="max-width:800px;">
-          <div class="admin-card-header">
-            <div class="admin-card-title">
-              <h3>Store Configuration</h3>
-              <p>Delivery thresholds, hotline numbers, company address, and stock alerts.</p>
+
+        <form id="admin-settings-form">
+
+          <!-- ── 1. Store Identity ─────────────────────── -->
+          <div class="admin-card" style="margin-bottom:20px;">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <h3><i class="fa-solid fa-store" style="color:#c8102e;margin-right:8px;"></i>Store Identity</h3>
+                <p>Brand name, contact details, and legal registration numbers.</p>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div>
+                <label class="set-label">Store / Brand Name</label>
+                <input type="text" id="set-store-name" class="admin-input" style="width:100%;" placeholder="Gul Foods">
+              </div>
+              <div>
+                <label class="set-label">Brand Tagline</label>
+                <input type="text" id="set-store-tagline" class="admin-input" style="width:100%;" placeholder="Taste of Purity Since 1990">
+              </div>
+              <div>
+                <label class="set-label">Customer Hotline Phone</label>
+                <input type="text" id="set-store-phone" class="admin-input" style="width:100%;" placeholder="+92 300 1234567">
+              </div>
+              <div>
+                <label class="set-label">WhatsApp Number (with country code)</label>
+                <input type="text" id="set-store-wa" class="admin-input" style="width:100%;" placeholder="+923001234567">
+              </div>
+              <div>
+                <label class="set-label">Orders / Support Email</label>
+                <input type="email" id="set-store-email" class="admin-input" style="width:100%;" placeholder="info@gulfoods.com.pk">
+              </div>
+              <div>
+                <label class="set-label">Wholesale / Sales Email</label>
+                <input type="email" id="set-store-sales-email" class="admin-input" style="width:100%;" placeholder="wholesale@gulfoods.com.pk">
+              </div>
+              <div style="grid-column:1/-1;">
+                <label class="set-label">Company / Factory Address</label>
+                <input type="text" id="set-store-address" class="admin-input" style="width:100%;" placeholder="Plot 42-B, Sector 15, Korangi Industrial Area, Karachi">
+              </div>
+              <div>
+                <label class="set-label">NTN Number</label>
+                <input type="text" id="set-store-ntn" class="admin-input" style="width:100%;" placeholder="4291840-7">
+              </div>
+              <div>
+                <label class="set-label">STRN Number</label>
+                <input type="text" id="set-store-strn" class="admin-input" style="width:100%;" placeholder="17009842101">
+              </div>
             </div>
           </div>
-          <form id="admin-settings-form">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
-              <div>
-                <label style="display:block;font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">Store Brand Name</label>
-                <input type="text" id="set-store-name" class="admin-input" style="width:100%;">
-              </div>
-              <div>
-                <label style="display:block;font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">Customer Hotline Phone</label>
-                <input type="text" id="set-store-phone" class="admin-input" style="width:100%;">
+
+          <!-- ── 2. Hero Section ───────────────────────── -->
+          <div class="admin-card" style="margin-bottom:20px;">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <h3><i class="fa-solid fa-image" style="color:#f59e0b;margin-right:8px;"></i>Hero Section</h3>
+                <p>Control the main banner — headline, subtitle, background image, and call-to-action buttons.</p>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
-              <div>
-                <label style="display:block;font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">WhatsApp Support Number</label>
-                <input type="text" id="set-store-wa" class="admin-input" style="width:100%;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div style="grid-column:1/-1;">
+                <label class="set-label">Hero Main Headline</label>
+                <input type="text" id="set-hero-title" class="admin-input" style="width:100%;" placeholder="Taste of Pure Tradition">
+              </div>
+              <div style="grid-column:1/-1;">
+                <label class="set-label">Hero Subtitle / Description</label>
+                <textarea id="set-hero-subtitle" class="admin-input" rows="2" style="width:100%;"></textarea>
               </div>
               <div>
-                <label style="display:block;font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">Orders Email</label>
-                <input type="email" id="set-store-email" class="admin-input" style="width:100%;">
+                <label class="set-label">Badge Text (above headline)</label>
+                <input type="text" id="set-hero-badge" class="admin-input" style="width:100%;" placeholder="Pakistan's Most Trusted Pure Food Brand">
+              </div>
+              <div>
+                <label class="set-label">Primary Button Text</label>
+                <input type="text" id="set-hero-cta-text" class="admin-input" style="width:100%;" placeholder="Shop All 60 Products">
+              </div>
+              <div>
+                <label class="set-label">Secondary Button Text</label>
+                <input type="text" id="set-hero-cta2-text" class="admin-input" style="width:100%;" placeholder="Wholesale & B2B Inquiry">
+              </div>
+              <div>
+                <!-- Background Image with live preview -->
+                <label class="set-label">Background Image URL / Path</label>
+                <input type="text" id="set-hero-bg-url" class="admin-input" style="width:100%;" placeholder="assets/images/hero_culinary_feast.jpg">
+                <div id="hero-bg-preview" style="margin-top:10px;width:100%;height:120px;border-radius:8px;background-size:cover;background-position:center;border:1px solid #243047;background-color:#0f172a;"></div>
               </div>
             </div>
-            <div style="margin-bottom:16px;">
-              <label style="display:block;font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">Company Address</label>
-              <input type="text" id="set-store-address" class="admin-input" style="width:100%;">
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px;">
-              <div>
-                <label style="display:block;font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">Free Shipping Threshold (PKR)</label>
-                <input type="number" id="set-store-free-ship" class="admin-input" style="width:100%;">
-              </div>
-              <div>
-                <label style="display:block;font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">Standard Shipping Fee (PKR)</label>
-                <input type="number" id="set-store-ship-fee" class="admin-input" style="width:100%;">
-              </div>
-              <div>
-                <label style="display:block;font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">Low Stock Alert Threshold (units)</label>
-                <input type="number" id="set-low-stock-threshold" class="admin-input" style="width:100%;" placeholder="100">
+          </div>
+
+          <!-- ── 3. Hero Stats ─────────────────────────── -->
+          <div class="admin-card" style="margin-bottom:20px;">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <h3><i class="fa-solid fa-chart-simple" style="color:#06b6d4;margin-right:8px;"></i>Hero Stats Numbers</h3>
+                <p>The 4 numbers shown in the hero stats row (Years, Products, Halal, Kitchens).</p>
               </div>
             </div>
-            <button type="submit" class="btn-admin-primary">
-              <i class="fa-solid fa-floppy-disk"></i> Save Store Settings
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+              <div>
+                <label class="set-label">Years Heritage</label>
+                <input type="text" id="set-stat-years" class="admin-input" style="width:100%;" placeholder="34+">
+              </div>
+              <div>
+                <label class="set-label">Total Products</label>
+                <input type="text" id="set-stat-products" class="admin-input" style="width:100%;" placeholder="60">
+              </div>
+              <div>
+                <label class="set-label">Halal Badge</label>
+                <input type="text" id="set-stat-halal" class="admin-input" style="width:100%;" placeholder="100%">
+              </div>
+              <div>
+                <label class="set-label">Happy Kitchens</label>
+                <input type="text" id="set-stat-kitchens" class="admin-input" style="width:100%;" placeholder="500k+">
+              </div>
+            </div>
+          </div>
+
+          <!-- ── 4. Promo / Flash Deal Banner ─────────── -->
+          <div class="admin-card" style="margin-bottom:20px;">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <h3><i class="fa-solid fa-tag" style="color:#10b981;margin-right:8px;"></i>Promo / Flash Deal Banner</h3>
+                <p>The countdown promo bar shown below the trust strip.</p>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div style="grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px;background:#0f172a;border-radius:8px;border:1px solid #243047;">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.9rem;color:#cbd5e1;font-weight:600;">
+                  <input type="checkbox" id="set-promo-visible" style="width:16px;height:16px;accent-color:#c8102e;">
+                  Show Promo Banner on storefront
+                </label>
+              </div>
+              <div>
+                <label class="set-label">Promo Code</label>
+                <input type="text" id="set-promo-code" class="admin-input" style="width:100%;font-family:monospace;font-weight:800;text-transform:uppercase;" placeholder="GUL10">
+              </div>
+              <div>
+                <label class="set-label">Promo Code Label</label>
+                <input type="text" id="set-promo-code-label" class="admin-input" style="width:100%;" placeholder="Use coupon code for flat 10% OFF!">
+              </div>
+              <div style="grid-column:1/-1;">
+                <label class="set-label">Promo Banner Main Text</label>
+                <input type="text" id="set-promo-text" class="admin-input" style="width:100%;" placeholder="100% Halal Certified | Free Delivery on Orders Over Rs. 2,500">
+              </div>
+            </div>
+          </div>
+
+          <!-- ── 5. Shipping & Pricing ─────────────────── -->
+          <div class="admin-card" style="margin-bottom:20px;">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <h3><i class="fa-solid fa-truck-fast" style="color:#3b82f6;margin-right:8px;"></i>Shipping & Pricing Rules</h3>
+                <p>Delivery fees, free shipping threshold, and minimum order amount.</p>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+              <div>
+                <label class="set-label">Free Shipping Threshold (Rs.)</label>
+                <input type="number" id="set-free-ship" class="admin-input" style="width:100%;" placeholder="2500">
+                <div class="set-hint">Orders above this get free delivery</div>
+              </div>
+              <div>
+                <label class="set-label">Standard Shipping Fee (Rs.)</label>
+                <input type="number" id="set-ship-fee" class="admin-input" style="width:100%;" placeholder="200">
+                <div class="set-hint">Fee charged when below threshold</div>
+              </div>
+              <div>
+                <label class="set-label">Minimum Order Amount (Rs.)</label>
+                <input type="number" id="set-min-order" class="admin-input" style="width:100%;" placeholder="0">
+                <div class="set-hint">Set 0 to allow any order size</div>
+              </div>
+              <div>
+                <label class="set-label">Low Stock Alert Threshold (units)</label>
+                <input type="number" id="set-low-stock" class="admin-input" style="width:100%;" placeholder="100">
+                <div class="set-hint">Products below this show Low Stock badge</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── 6. Payment Methods ────────────────────── -->
+          <div class="admin-card" style="margin-bottom:20px;">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <h3><i class="fa-solid fa-credit-card" style="color:#8b5cf6;margin-right:8px;"></i>Payment Methods</h3>
+                <p>Enable or disable payment options. Add your JazzCash / EasyPaisa number.</p>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div style="grid-column:1/-1;display:flex;gap:24px;flex-wrap:wrap;padding:14px;background:#0f172a;border-radius:8px;border:1px solid #243047;">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.9rem;color:#cbd5e1;font-weight:600;">
+                  <input type="checkbox" id="set-pay-cod" style="width:16px;height:16px;accent-color:#c8102e;">
+                  <i class="fa-solid fa-money-bill-wave" style="color:#10b981;"></i> Cash on Delivery (COD)
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.9rem;color:#cbd5e1;font-weight:600;">
+                  <input type="checkbox" id="set-pay-jazz" style="width:16px;height:16px;accent-color:#c8102e;">
+                  <i class="fa-solid fa-mobile-screen" style="color:#f59e0b;"></i> JazzCash / EasyPaisa
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.9rem;color:#cbd5e1;font-weight:600;">
+                  <input type="checkbox" id="set-pay-card" style="width:16px;height:16px;accent-color:#c8102e;">
+                  <i class="fa-brands fa-cc-visa" style="color:#3b82f6;"></i> Visa / Mastercard / Card
+                </label>
+              </div>
+              <div>
+                <label class="set-label">JazzCash / EasyPaisa Number</label>
+                <input type="text" id="set-jazzcash-num" class="admin-input" style="width:100%;" placeholder="0300-1234567">
+                <div class="set-hint">Shown to customers on checkout</div>
+              </div>
+              <div>
+                <label class="set-label">EasyPaisa Account Number</label>
+                <input type="text" id="set-easypaisa-num" class="admin-input" style="width:100%;" placeholder="0300-1234567">
+              </div>
+            </div>
+          </div>
+
+          <!-- ── 7. Social Media Links ──────────────────── -->
+          <div class="admin-card" style="margin-bottom:20px;">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <h3><i class="fa-solid fa-share-nodes" style="color:#ec4899;margin-right:8px;"></i>Social Media Links</h3>
+                <p>Links shown in the site footer and floating WhatsApp button.</p>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div>
+                <label class="set-label"><i class="fa-brands fa-facebook" style="color:#3b82f6;"></i> Facebook Page URL</label>
+                <input type="url" id="set-fb-url" class="admin-input" style="width:100%;" placeholder="https://facebook.com/gulfoods">
+              </div>
+              <div>
+                <label class="set-label"><i class="fa-brands fa-instagram" style="color:#ec4899;"></i> Instagram Profile URL</label>
+                <input type="url" id="set-insta-url" class="admin-input" style="width:100%;" placeholder="https://instagram.com/gulfoods">
+              </div>
+              <div>
+                <label class="set-label"><i class="fa-brands fa-youtube" style="color:#ef4444;"></i> YouTube Channel URL</label>
+                <input type="url" id="set-yt-url" class="admin-input" style="width:100%;" placeholder="https://youtube.com/@gulfoods">
+              </div>
+              <div>
+                <label class="set-label"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i> WhatsApp Link (wa.me format)</label>
+                <input type="url" id="set-wa-url" class="admin-input" style="width:100%;" placeholder="https://wa.me/923001234567">
+              </div>
+            </div>
+          </div>
+
+          <!-- ── 8. Footer ──────────────────────────────── -->
+          <div class="admin-card" style="margin-bottom:24px;">
+            <div class="admin-card-header">
+              <div class="admin-card-title">
+                <h3><i class="fa-solid fa-rectangle-list" style="color:#94a3b8;margin-right:8px;"></i>Footer Content</h3>
+                <p>Footer copyright line and brand description shown in footer column.</p>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div>
+                <label class="set-label">Copyright Line</label>
+                <input type="text" id="set-footer-copy" class="admin-input" style="width:100%;" placeholder="© 1990 - 2026 Gul Foods (Pvt) Limited. All Rights Reserved.">
+              </div>
+              <div>
+                <label class="set-label">Footer Brand Description</label>
+                <textarea id="set-footer-tagline" class="admin-input" rows="2" style="width:100%;"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- ── Save & Reset Buttons ───────────────────── -->
+          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:20px 0;">
+            <button type="submit" class="btn-admin-primary" style="padding:14px 32px;font-size:1rem;">
+              <i class="fa-solid fa-floppy-disk"></i> Save All Settings
             </button>
-          </form>
-        </div>
+            <button type="button" class="btn-admin-secondary" id="btn-reset-settings">
+              <i class="fa-solid fa-rotate-left"></i> Reset to Defaults
+            </button>
+            <span style="font-size:0.82rem;color:#64748b;margin-left:4px;">Changes apply to storefront immediately after saving.</span>
+          </div>
+
+        </form>
       </section>
 
     </main>

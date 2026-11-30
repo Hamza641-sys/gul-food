@@ -839,45 +839,176 @@ function initFirebaseHub() {
 }
 
 /* ============================================================
-   7. Store Settings (now persists to localStorage)
+   7. Store Settings — FULL COMPLETE SYSTEM
+   Every setting the admin needs to control the whole site
    ============================================================ */
 function initStoreSettings() {
   const form = document.getElementById('admin-settings-form');
   if (!form) return;
 
-  // Load from localStorage (may have been updated) or fall back to static data
+  // Load saved settings merged over defaults
   const saved = (() => {
     try { return JSON.parse(localStorage.getItem('gul_foods_settings_v1') || '{}'); } catch (e) { return {}; }
   })();
-  const settings = { ...GUL_STORE_INFO, ...saved };
+  const s = { ...GUL_STORE_INFO, ...saved };
 
-  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
-  setVal('set-store-name', settings.name);
-  setVal('set-store-phone', settings.phone);
-  setVal('set-store-wa', settings.whatsapp);
-  setVal('set-store-email', settings.email);
-  setVal('set-store-address', settings.address);
-  setVal('set-store-free-ship', settings.freeShippingThreshold);
-  setVal('set-store-ship-fee', settings.standardShippingFee);
-  setVal('set-low-stock-threshold', settings.lowStockThreshold || 100);
+  const setVal  = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+  const setChk  = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
 
+  // ── 1. Store Identity ──────────────────────────────────────
+  setVal('set-store-name',     s.name);
+  setVal('set-store-tagline',  s.tagline);
+  setVal('set-store-phone',    s.phone);
+  setVal('set-store-wa',       s.whatsapp);
+  setVal('set-store-email',    s.email);
+  setVal('set-store-sales-email', s.salesEmail || '');
+  setVal('set-store-address',  s.address);
+  setVal('set-store-ntn',      s.ntn || '');
+  setVal('set-store-strn',     s.strn || '');
+
+  // ── 2. Hero Section ────────────────────────────────────────
+  setVal('set-hero-title',     s.heroTitle  || 'Taste of Pure Tradition');
+  setVal('set-hero-subtitle',  s.heroSubtitle || 'From our iconic Real Chicken Soup Stock and rich sun-ripened Tomato Ketchup to aromatic Dum Biryani Masalas and pure ground spices.');
+  setVal('set-hero-bg-url',    s.heroBgUrl  || 'assets/images/hero_culinary_feast.jpg');
+  setVal('set-hero-badge',     s.heroBadge  || "Pakistan's Most Trusted Pure Food Brand");
+  setVal('set-hero-cta-text',  s.heroCtaText || 'Shop All 60 Products');
+  setVal('set-hero-cta2-text', s.heroCtaText2 || 'Wholesale & B2B Inquiry');
+
+  // ── 3. Announcement / Promo Banner ────────────────────────
+  setVal('set-promo-text',     s.promoText  || '100% Halal Certified Pure Spices & Condiments | Free Delivery on Orders Over Rs. 2,500');
+  setVal('set-promo-code',     s.promoCode  || 'GUL10');
+  setVal('set-promo-code-label', s.promoCodeLabel || 'Use coupon code for flat 10% OFF!');
+  setChk('set-promo-visible',  s.promoVisible !== false);
+
+  // ── 4. Shipping & Pricing ─────────────────────────────────
+  setVal('set-free-ship',      s.freeShippingThreshold || 2500);
+  setVal('set-ship-fee',       s.standardShippingFee || 200);
+  setVal('set-min-order',      s.minimumOrderAmount || 0);
+  setVal('set-low-stock',      s.lowStockThreshold || 100);
+
+  // ── 5. Payment Methods ─────────────────────────────────────
+  setChk('set-pay-cod',        s.paymentCOD !== false);
+  setChk('set-pay-jazz',       s.paymentJazzCash !== false);
+  setChk('set-pay-card',       s.paymentCard !== false);
+  setVal('set-jazzcash-num',   s.jazzcashNumber || '');
+  setVal('set-easypaisa-num',  s.easypaisaNumber || '');
+
+  // ── 6. Social Media ────────────────────────────────────────
+  setVal('set-fb-url',         s.facebookUrl  || '');
+  setVal('set-insta-url',      s.instagramUrl || '');
+  setVal('set-yt-url',         s.youtubeUrl   || '');
+  setVal('set-wa-url',         s.whatsappUrl  || 'https://wa.me/923001234567');
+
+  // ── 7. Stats (Hero display numbers) ───────────────────────
+  setVal('set-stat-years',     s.statYears    || '34+');
+  setVal('set-stat-products',  s.statProducts || '60');
+  setVal('set-stat-kitchens',  s.statKitchens || '500k+');
+  setVal('set-stat-halal',     s.statHalal    || '100%');
+
+  // ── 8. Footer ─────────────────────────────────────────────
+  setVal('set-footer-copy',    s.footerCopyright || '© 1990 - 2026 Gul Foods (Pvt) Limited. All Rights Reserved.');
+  setVal('set-footer-tagline', s.footerTagline   || 'Pakistan\'s premier FMCG food brand producing pure spices, real chicken soup stock, authentic Chinese sauces, premium mayonnaise, and traditional pickles.');
+
+  // ── Preview hero bg image ──────────────────────────────────
+  const bgInput   = document.getElementById('set-hero-bg-url');
+  const bgPreview = document.getElementById('hero-bg-preview');
+  if (bgInput && bgPreview) {
+    const updatePreview = () => {
+      bgPreview.style.backgroundImage = `url('${bgInput.value}')`;
+    };
+    bgInput.addEventListener('input', updatePreview);
+    updatePreview();
+  }
+
+  // ── Save ──────────────────────────────────────────────────
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const getVal = (id) => document.getElementById(id)?.value;
-    const updatedSettings = {
-      ...settings,
-      name: getVal('set-store-name'),
-      phone: getVal('set-store-phone'),
-      whatsapp: getVal('set-store-wa'),
-      email: getVal('set-store-email'),
-      address: getVal('set-store-address'),
-      freeShippingThreshold: parseInt(getVal('set-store-free-ship')) || 2500,
-      standardShippingFee: parseInt(getVal('set-store-ship-fee')) || 200,
-      lowStockThreshold: parseInt(getVal('set-low-stock-threshold')) || 100,
+    const gv  = (id) => document.getElementById(id)?.value.trim() || '';
+    const gc  = (id) => document.getElementById(id)?.checked ?? false;
+
+    const updated = {
+      // Identity
+      name:                   gv('set-store-name'),
+      tagline:                gv('set-store-tagline'),
+      phone:                  gv('set-store-phone'),
+      whatsapp:               gv('set-store-wa'),
+      email:                  gv('set-store-email'),
+      salesEmail:             gv('set-store-sales-email'),
+      address:                gv('set-store-address'),
+      ntn:                    gv('set-store-ntn'),
+      strn:                   gv('set-store-strn'),
+      // Hero
+      heroTitle:              gv('set-hero-title'),
+      heroSubtitle:           gv('set-hero-subtitle'),
+      heroBgUrl:              gv('set-hero-bg-url'),
+      heroBadge:              gv('set-hero-badge'),
+      heroCtaText:            gv('set-hero-cta-text'),
+      heroCtaText2:           gv('set-hero-cta2-text'),
+      // Promo
+      promoText:              gv('set-promo-text'),
+      promoCode:              gv('set-promo-code'),
+      promoCodeLabel:         gv('set-promo-code-label'),
+      promoVisible:           gc('set-promo-visible'),
+      // Shipping
+      freeShippingThreshold:  parseInt(gv('set-free-ship'))  || 2500,
+      standardShippingFee:    parseInt(gv('set-ship-fee'))   || 200,
+      minimumOrderAmount:     parseInt(gv('set-min-order'))  || 0,
+      lowStockThreshold:      parseInt(gv('set-low-stock'))  || 100,
+      // Payments
+      paymentCOD:             gc('set-pay-cod'),
+      paymentJazzCash:        gc('set-pay-jazz'),
+      paymentCard:            gc('set-pay-card'),
+      jazzcashNumber:         gv('set-jazzcash-num'),
+      easypaisaNumber:        gv('set-easypaisa-num'),
+      // Social
+      facebookUrl:            gv('set-fb-url'),
+      instagramUrl:           gv('set-insta-url'),
+      youtubeUrl:             gv('set-yt-url'),
+      whatsappUrl:            gv('set-wa-url'),
+      // Stats
+      statYears:              gv('set-stat-years'),
+      statProducts:           gv('set-stat-products'),
+      statKitchens:           gv('set-stat-kitchens'),
+      statHalal:              gv('set-stat-halal'),
+      // Footer
+      footerCopyright:        gv('set-footer-copy'),
+      footerTagline:          gv('set-footer-tagline'),
+      // keep coupons & cities from base
+      coupons:                s.coupons || GUL_STORE_INFO.coupons,
+      cities:                 s.cities  || GUL_STORE_INFO.cities,
     };
-    localStorage.setItem('gul_foods_settings_v1', JSON.stringify(updatedSettings));
-    adminNotify('Store settings saved successfully!', 'success');
+
+    localStorage.setItem('gul_foods_settings_v1', JSON.stringify(updated));
+
+    // Apply live changes immediately to the storefront without reload
+    applySettingsToPage(updated);
+
+    adminNotify('Store settings saved & applied successfully!', 'success');
   });
+
+  // Reset button
+  document.getElementById('btn-reset-settings')?.addEventListener('click', () => {
+    if (confirm('Reset all store settings to default values?')) {
+      localStorage.removeItem('gul_foods_settings_v1');
+      adminNotify('Settings reset to defaults. Reloading...', 'info');
+      setTimeout(() => location.reload(), 800);
+    }
+  });
+}
+
+/**
+ * Applies saved settings live to the storefront page elements
+ * (Works when storefront is open in same tab; on separate tab it reads on load)
+ */
+function applySettingsToPage(s) {
+  // If we're on the admin page, store for storefront to pick up on next load
+  // We also broadcast via localStorage event for same-origin cross-tab sync
+  localStorage.setItem('gul_foods_settings_v1', JSON.stringify(s));
+  // Dispatch storage event manually for same-tab listeners
+  window.dispatchEvent(new StorageEvent('storage', {
+    key: 'gul_foods_settings_v1',
+    newValue: JSON.stringify(s)
+  }));
 }
 
 /* ============================================================
