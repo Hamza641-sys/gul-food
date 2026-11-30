@@ -399,7 +399,6 @@ window.openProductEditModal = function(prodId) {
     const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
     setVal('form-prod-id', prod.id);
     setVal('form-prod-name', prod.name);
-    setVal('form-prod-urdu', prod.urduName);
     setVal('form-prod-category', prod.category);
     setVal('form-prod-price', prod.price);
     setVal('form-prod-orig-price', prod.originalPrice);
@@ -436,7 +435,6 @@ function saveProductFromModal() {
   const catObj = GUL_CATEGORIES.find(c => c.id === category);
   const productData = {
     name,
-    urduName: getVal('form-prod-urdu'),
     category,
     categoryName: catObj ? catObj.name : category,
     price,

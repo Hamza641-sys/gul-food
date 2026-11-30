@@ -256,7 +256,6 @@ export function renderProducts() {
               <span class="card-pack-size">${product.unit}</span>
             </div>
             <h3 class="product-card-title" title="${product.name}">${product.name}</h3>
-            <p class="product-card-urdu-title">${product.urduName || ''}</p>
 
             <div class="card-rating-row">
               <div class="rating-stars">${renderStars(product.rating)}</div>
@@ -760,8 +759,7 @@ function openQuickViewModal(productId) {
           <span class="card-pack-size" style="padding:4px 10px; font-size:0.8rem;">${product.unit}</span>
           ${product.isHalal ? '<span style="background:#ecfdf5; color:#059669; font-size:0.75rem; font-weight:700; padding:4px 10px; border-radius:9999px;"><i class="fa-solid fa-circle-check"></i> Halal</span>' : ''}
         </div>
-        <h2 style="font-family:var(--font-serif); font-size:1.6rem; font-weight:800; color:#0f172a; margin-bottom: 4px;">${product.name}</h2>
-        <p class="urdu-text" style="font-size:1.1rem; color:#64748b; margin-bottom: 14px;">${product.urduName || ''}</p>
+        <h2 style="font-family:var(--font-serif); font-size:1.6rem; font-weight:800; color:#0f172a; margin-bottom: 14px;">${product.name}</h2>
 
         <div style="display:flex; align-items:center; gap: 12px; margin-bottom: 16px; flex-wrap:wrap;">
           <div class="rating-stars">${renderStars(product.rating)}</div>
@@ -1193,8 +1191,7 @@ function openRecipeModal(recipe) {
       <div style="aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; margin-bottom: 20px;">
         <img src="${recipe.image}" alt="${recipe.title}" style="width: 100%; height: 100%; object-fit: cover;">
       </div>
-      <h2 style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-bottom: 4px;">${recipe.title}</h2>
-      <p class="urdu-text" style="font-size: 1.2rem; color: #64748b; margin-bottom: 16px;">${recipe.urduTitle || ''}</p>
+      <h2 style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-bottom: 16px;">${recipe.title}</h2>
 
       <div style="display: flex; gap: 18px; margin-bottom: 24px; font-size: 0.88rem; color: #475569; flex-wrap:wrap;">
         <span><i class="fa-regular fa-clock" style="color:var(--color-primary);"></i> <strong>Time:</strong> ${recipe.time}</span>
