@@ -259,98 +259,83 @@ function populateCheckoutCities() {
 }
 
 /* ============================================================
-   Product Catalog Rendering with Skeleton Loading
+   Product Catalog Rendering
    ============================================================ */
 export function renderProducts() {
   const grid = document.getElementById('products-grid-container');
   const countEl = document.getElementById('catalog-total-count');
   if (!grid) return;
 
-  // Show skeleton while rendering
-  grid.innerHTML = Array(8).fill(0).map(() => `
-    <div class="product-card skeleton-card">
-      <div class="skeleton skeleton-img"></div>
-      <div class="product-card-body">
-        <div class="skeleton skeleton-line short"></div>
-        <div class="skeleton skeleton-line"></div>
-        <div class="skeleton skeleton-line medium"></div>
-        <div class="skeleton skeleton-line short"></div>
+  const filters = {
+    category: state.currentCategory,
+    search: state.searchQuery,
+    sort: state.currentSort,
+    minPrice: state.priceMin,
+    maxPrice: state.priceMax,
+  };
+
+  const filtered = dbService.getProducts(filters);
+
+  if (countEl) {
+    const showing = state.showAll ? filtered.length : Math.min(state.pageLimit, filtered.length);
+    countEl.innerHTML = `Showing <strong>${showing}</strong> of <strong>${filtered.length}</strong> items`;
+  }
+
+  const itemsToRender = state.showAll ? filtered : filtered.slice(0, state.pageLimit);
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: rgba(255,255,255,0.03); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.1);">
+        <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: rgba(255,255,255,0.15); margin-bottom: 16px;"></i>
+        <h3 style="font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 8px;">No items match your search</h3>
+        <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 20px;">Try searching for "soup stock", "ketchup", "biryani", or select another category.</p>
+        <button id="btn-reset-filters" class="btn-primary" style="margin: 0 auto;">View All 60 Products</button>
       </div>
-    </div>
-  `).join('');
-
-  // Use requestAnimationFrame to allow skeleton to paint before heavy work
-  requestAnimationFrame(() => {
-    const filters = {
-      category: state.currentCategory,
-      search: state.searchQuery,
-      sort: state.currentSort,
-      minPrice: state.priceMin,
-      maxPrice: state.priceMax,
-    };
-
-    const filtered = dbService.getProducts(filters);
-
-    if (countEl) {
-      const showing = state.showAll ? filtered.length : Math.min(state.pageLimit, filtered.length);
-      countEl.innerHTML = `Showing <strong>${showing}</strong> of <strong>${filtered.length}</strong> items`;
+    `;
+    const resetBtn = document.getElementById('btn-reset-filters');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        state.currentCategory = 'all';
+        state.searchQuery = '';
+        state.priceMin = null;
+        state.priceMax = null;
+        const searchInput = document.getElementById('main-search-input');
+        if (searchInput) searchInput.value = '';
+        initCategoryPills();
+        renderProducts();
+      });
     }
+    return;
+  }
 
-    const itemsToRender = state.showAll ? filtered : filtered.slice(0, state.pageLimit);
+  grid.innerHTML = itemsToRender.map(product => {
+    const isWishlisted = state.wishlist.includes(product.id);
+    const badgeColorClass = product.badge === 'Bestseller' ? '' : (product.badge === 'Top Rated' ? 'gold' : 'green');
+    const discountPct = product.originalPrice
+      ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+      : 0;
 
-    if (filtered.length === 0) {
-      grid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: rgba(255,255,255,0.03); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.1);">
-          <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: rgba(255,255,255,0.15); margin-bottom: 16px;"></i>
-          <h3 style="font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 8px;">No items match your search</h3>
-          <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 20px;">Try searching for "soup stock", "ketchup", "biryani", or select another category.</p>
-          <button id="btn-reset-filters" class="btn-primary" style="margin: 0 auto;">View All 60 Products</button>
+    return `
+      <div class="product-card" data-id="${product.id}">
+        <div class="product-thumb-container">
+          ${product.badge ? `<span class="card-badge ${badgeColorClass}">${product.badge}</span>` : ''}
+          ${discountPct > 0 ? `<span class="card-discount-tag">-${discountPct}%</span>` : ''}
+          <button class="card-wishlist-btn ${isWishlisted ? 'active' : ''}"
+                  data-wishlist-id="${product.id}"
+                  title="${isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}">
+            <i class="fa-${isWishlisted ? 'solid' : 'regular'} fa-heart"></i>
+          </button>
+          <img src="${product.image}" alt="${product.name}" loading="lazy">
+          <button class="card-quick-view-btn" data-quickview-id="${product.id}">
+            <i class="fa-regular fa-eye"></i> Quick View
+          </button>
         </div>
-      `;
-      const resetBtn = document.getElementById('btn-reset-filters');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', () => {
-          state.currentCategory = 'all';
-          state.searchQuery = '';
-          state.priceMin = null;
-          state.priceMax = null;
-          const searchInput = document.getElementById('main-search-input');
-          if (searchInput) searchInput.value = '';
-          initCategoryPills();
-          renderProducts();
-        });
-      }
-      return;
-    }
-
-    grid.innerHTML = itemsToRender.map(product => {
-      const isWishlisted = state.wishlist.includes(product.id);
-      const badgeColorClass = product.badge === 'Bestseller' ? '' : (product.badge === 'Top Rated' ? 'gold' : 'green');
-      const discountPct = product.originalPrice
-        ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-        : 0;
-
-      return `
-        <div class="product-card" data-id="${product.id}">
-          <div class="product-thumb-container">
-            ${product.badge ? `<span class="card-badge ${badgeColorClass}">${product.badge}</span>` : ''}
-            ${discountPct > 0 ? `<span class="card-discount-tag">-${discountPct}%</span>` : ''}
-            <button class="card-wishlist-btn ${isWishlisted ? 'active' : ''}"
-                    data-wishlist-id="${product.id}"
-                    title="${isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}">
-              <i class="fa-${isWishlisted ? 'solid' : 'regular'} fa-heart"></i>
-            </button>
-            <img src="${product.image}" alt="${product.name}" loading="lazy">
-            <button class="card-quick-view-btn" data-quickview-id="${product.id}">
-              <i class="fa-regular fa-eye"></i> Quick View
-            </button>
+        <div class="product-card-body">
+          <div class="card-category-pack">
+            <span>${product.categoryName}</span>
+            <span class="card-pack-size">${product.unit}</span>
           </div>
-          <div class="product-card-body">
-            <div class="card-category-pack">
-              <span>${product.categoryName}</span>
-              <span class="card-pack-size">${product.unit}</span>
-            </div>
-            <h3 class="product-card-title" title="${product.name}">${product.name}</h3>
+          <h3 class="product-card-title" title="${product.name}">${product.name}</h3>
 
             <div class="card-rating-row">
               <div class="rating-stars">${renderStars(product.rating)}</div>
@@ -382,7 +367,6 @@ export function renderProducts() {
     }
 
     attachCardEvents();
-  });
 }
 
 function renderStars(rating) {
@@ -831,6 +815,7 @@ function updateWishlistHeartIcons() {
    Quick View Modal
    ============================================================ */
 function openQuickViewModal(productId) {
+  trackRecentlyViewed(productId);
   const product = dbService.getProductById(productId);
   if (!product) return;
 
@@ -1490,13 +1475,6 @@ function renderRecentlyViewed() {
 }
 
 window._openQV = function(id) { openQuickViewModal(id); };
-
-// Patch openQuickViewModal to track
-const _origOpenQV = openQuickViewModal;
-function openQuickViewModal(productId) {
-  trackRecentlyViewed(productId);
-  _origOpenQV(productId);
-}
 
 /* ============================================================
    Newsletter Subscription
