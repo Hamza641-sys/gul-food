@@ -1449,25 +1449,8 @@ function closeModal(modalEl) {
    Auth System Integration
    ============================================================ */
 function initAuthSystem() {
-  // Initialize Firebase Auth
   initAuth();
-
-  // Close dropdown on outside click
-  document.addEventListener('click', (e) => {
-    const dropdown = document.getElementById('account-dropdown');
-    const authBtn  = document.getElementById('nav-auth-btn');
-    if (dropdown && !dropdown.contains(e.target) && e.target !== authBtn && !authBtn?.contains(e.target)) {
-      dropdown.style.display = 'none';
-    }
-  });
 }
-
-window.toggleAccountDropdown = function() {
-  const dropdown = document.getElementById('account-dropdown');
-  if (!dropdown) return;
-  const isVisible = dropdown.style.display !== 'none';
-  dropdown.style.display = isVisible ? 'none' : 'block';
-};
 
 /* ============================================================
    Recently Viewed Products
