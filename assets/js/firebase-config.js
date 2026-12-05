@@ -1,28 +1,16 @@
 /**
  * GUL FOODS - FIREBASE CONFIGURATION
- * 
- * Instructions for connecting your Firebase Project:
- * 1. Go to https://console.firebase.google.com/
- * 2. Create a new project or select an existing one (e.g. "gul-foods-portal")
- * 3. Add a Web App and copy the config object below.
- * 4. Paste your keys here, or paste them directly in the Admin Panel -> Firebase Sync settings!
- * 
- * Collections supported:
- * - products: 60 FMCG items with prices, stock, categories, images
- * - orders: Customer checkout orders with line items, address, status
- * - customers: Customer profiles, loyalty points, contact info
- * - coupons: Promo discount codes
- * - b2b_inquiries: Wholesale & restaurant inquiries
- * - settings: Store configuration & shipping rates
+ * Project: gul-foods-portal
+ * Configured: December 2026
  */
 
 export const DEFAULT_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyYOUR_API_KEY_HERE_FOR_GUL_FOODS",
-  authDomain: "gul-foods-official.firebaseapp.com",
-  projectId: "gul-foods-official",
-  storageBucket: "gul-foods-official.appspot.com",
-  messagingSenderId: "123456789012",
-  appId: "1:123456789012:web:abcdef1234567890abcdef"
+  apiKey: "AIzaSyDzXlldFe30UjLGq09DQzflyvB3iLtLMo8",
+  authDomain: "gul-foods-portal.firebaseapp.com",
+  projectId: "gul-foods-portal",
+  storageBucket: "gul-foods-portal.firebasestorage.app",
+  messagingSenderId: "293912262356",
+  appId: "1:293912262356:web:865d701a3624daf1906d41"
 };
 
 // Retrieve any custom user-saved Firebase config from localStorage if entered via Admin UI
@@ -30,7 +18,10 @@ export function getActiveFirebaseConfig() {
   try {
     const saved = localStorage.getItem('GUL_FOODS_FIREBASE_CONFIG');
     if (saved) {
-      return JSON.parse(saved);
+      const parsed = JSON.parse(saved);
+      if (parsed.apiKey && !parsed.apiKey.includes('YOUR_API_KEY')) {
+        return parsed;
+      }
     }
   } catch (e) {
     console.warn('Could not read stored Firebase config:', e);
