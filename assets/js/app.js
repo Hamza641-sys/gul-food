@@ -8,6 +8,7 @@
 import { dbService } from './firebase-service.js';
 import { GUL_CATEGORIES, GUL_RECIPES, GUL_STORE_INFO } from '../../data/products.js';
 import { BillingEngine } from './billing.js';
+import { initAuth, openAuthModal, getLoggedInUser } from './auth.js';
 
 // Application State
 const state = {
@@ -45,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNewsletter();
   initScrollToTop();
   renderRecentlyViewed();
+  initAuthSystem();
 });
 
 function initState() {
@@ -921,6 +923,15 @@ function openCheckoutModal() {
   const modal = document.getElementById('checkout-modal');
   if (!modal) return;
 
+  // Pre-fill user info if logged in
+  const loggedUser = getLoggedInUser();
+  if (loggedUser) {
+    const nameEl  = document.getElementById('chk-full-name');
+    const emailEl = document.getElementById('chk-email');
+    if (nameEl  && !nameEl.value)  nameEl.value  = loggedUser.name  || '';
+    if (emailEl && !emailEl.value) emailEl.value = loggedUser.email || '';
+  }
+
   const subtotal = calculateCartSubtotal();
   const isFreeShip = subtotal >= GUL_STORE_INFO.freeShippingThreshold || (state.activeCoupon && state.activeCoupon.freeShipping);
   const shippingFee = isFreeShip ? 0 : GUL_STORE_INFO.standardShippingFee;
@@ -1433,6 +1444,30 @@ function closeModal(modalEl) {
   modalEl.classList.remove('active');
   document.body.style.overflow = '';
 }
+
+/* ============================================================
+   Auth System Integration
+   ============================================================ */
+function initAuthSystem() {
+  // Initialize Firebase Auth
+  initAuth();
+
+  // Close dropdown on outside click
+  document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('account-dropdown');
+    const authBtn  = document.getElementById('nav-auth-btn');
+    if (dropdown && !dropdown.contains(e.target) && e.target !== authBtn && !authBtn?.contains(e.target)) {
+      dropdown.style.display = 'none';
+    }
+  });
+}
+
+window.toggleAccountDropdown = function() {
+  const dropdown = document.getElementById('account-dropdown');
+  if (!dropdown) return;
+  const isVisible = dropdown.style.display !== 'none';
+  dropdown.style.display = isVisible ? 'none' : 'block';
+};
 
 /* ============================================================
    Recently Viewed Products
