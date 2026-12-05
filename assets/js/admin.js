@@ -45,6 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initStoreSettings();
   initCustomerManagement();
   initMobileAdminNav();
+  initActivityLog();
+  initNotifications();
   renderAnalyticsCharts();
 });
 
@@ -101,7 +103,10 @@ function initAdminNavigation() {
       if (titleEl) titleEl.innerText = item.querySelector('span')?.innerText || 'Dashboard';
 
       // Lazy render charts when analytics tab is opened
-      if (tabId === 'analytics') renderAnalyticsCharts();
+      if (tabId === 'analytics') {
+        chartsInitialized = false; // allow re-render on each open to get fresh data
+        renderAnalyticsCharts();
+      }
     });
   });
 
@@ -128,9 +133,21 @@ function updateAdminBadges() {
 function initDashboardOverview() {
   renderDashboardKPIs();
   renderRecentOrdersOverview();
+  renderTopProducts();
+  renderPendingOrdersPanel();
 
-  dbService.subscribe('orders_changed', () => { renderDashboardKPIs(); renderRecentOrdersOverview(); updateAdminBadges(); });
-  dbService.subscribe('products_changed', () => { renderDashboardKPIs(); updateAdminBadges(); });
+  dbService.subscribe('orders_changed', () => {
+    renderDashboardKPIs();
+    renderRecentOrdersOverview();
+    renderTopProducts();
+    renderPendingOrdersPanel();
+    updateAdminBadges();
+    logActivity('Orders updated');
+  });
+  dbService.subscribe('products_changed', () => {
+    renderDashboardKPIs();
+    updateAdminBadges();
+  });
 }
 
 function renderDashboardKPIs() {
@@ -196,6 +213,15 @@ async function renderAnalyticsCharts() {
   Chart.defaults.color = '#94a3b8';
   Chart.defaults.borderColor = '#243047';
   Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+  // Destroy any existing chart instances before re-creating
+  ['chart-revenue','chart-orders-status','chart-category-breakdown','chart-monthly-revenue'].forEach(id => {
+    const canvas = document.getElementById(id);
+    if (canvas) {
+      const existing = Chart.getChart(canvas);
+      if (existing) existing.destroy();
+    }
+  });
 
   // ── Revenue last 7 days ──────────────────────────────────────────────────
   const revenueCtx = document.getElementById('chart-revenue');
@@ -347,6 +373,7 @@ function renderAdminProductsTable() {
     const isLowStock = (prod.stock || 0) < 100;
     return `
       <tr data-prod-row="${prod.id}">
+        <td><input type="checkbox" class="prod-bulk-check" data-prod-id="${prod.id}" style="accent-color:#c8102e;width:15px;height:15px;"></td>
         <td><span style="font-family:monospace;color:#94a3b8;font-size:0.8rem;">#${index + 1}</span></td>
         <td>
           <div class="table-prod-cell">
@@ -454,6 +481,7 @@ function saveProductFromModal() {
 
   dbService.saveProduct(productData);
   adminNotify(id ? 'Product updated successfully!' : 'New product added to catalog!', 'success');
+  logActivity(id ? 'Product updated' : 'Product added', productData.name);
   document.getElementById('admin-product-modal')?.classList.remove('active');
   renderAdminProductsTable();
 }
@@ -515,6 +543,7 @@ function renderAdminOrdersTable(filter = 'all', searchQuery = '') {
 
   container.innerHTML = orders.map(order => `
     <tr>
+      <td><input type="checkbox" class="order-bulk-check" data-order-id="${order.id}" style="accent-color:#c8102e;width:15px;height:15px;"></td>
       <td><strong style="color:#ff4d6d;font-family:monospace;font-size:0.85rem;">${order.id}</strong></td>
       <td><span style="font-size:0.8rem;color:#94a3b8;">${new Date(order.date).toLocaleDateString('en-GB')}</span></td>
       <td>
@@ -541,6 +570,7 @@ function renderAdminOrdersTable(filter = 'all', searchQuery = '') {
 window.updateOrderStatusSelect = function(orderId, newStatus) {
   dbService.updateOrderStatus(orderId, newStatus);
   adminNotify(`Order ${orderId} → ${newStatus}`, 'success');
+  logActivity('Order status changed', `${orderId} → ${newStatus}`);
   renderRecentOrdersOverview();
 };
 
@@ -723,6 +753,7 @@ function initCouponManagement() {
       if (!code) return;
       dbService.saveCoupon({ code, discountPercent: pct, minSpend: min, description: desc });
       adminNotify(`Coupon ${code} created!`, 'success');
+      logActivity('Coupon created', `${code} — ${pct}% off`);
       form.reset();
       renderAdminCoupons();
     });
@@ -986,7 +1017,7 @@ function initStoreSettings() {
 
     // Apply live changes immediately to the storefront without reload
     applySettingsToPage(updated);
-
+    logActivity('Store settings saved', 'All sections updated');
     adminNotify('Store settings saved & applied successfully!', 'success');
   });
 
@@ -1091,3 +1122,378 @@ function getStatusClass(status) {
     default: return 'pending';
   }
 }
+
+/* ============================================================
+   TOP PRODUCTS BY REVENUE
+   ============================================================ */
+function renderTopProducts() {
+  const container = document.getElementById('top-products-list');
+  if (!container) return;
+
+  const orders = dbService.getOrders().filter(o => o.status !== 'Cancelled');
+  const productRevMap = {};
+
+  orders.forEach(order => {
+    (order.items || []).forEach(item => {
+      if (!productRevMap[item.id]) {
+        productRevMap[item.id] = { name: item.name, revenue: 0, qty: 0 };
+      }
+      productRevMap[item.id].revenue += (item.price * item.quantity);
+      productRevMap[item.id].qty += item.quantity;
+    });
+  });
+
+  const topProducts = Object.entries(productRevMap)
+    .sort(([,a],[,b]) => b.revenue - a.revenue)
+    .slice(0, 5);
+
+  if (topProducts.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:20px;color:#64748b;font-size:0.85rem;">No sales data yet.</div>`;
+    return;
+  }
+
+  const maxRev = topProducts[0][1].revenue || 1;
+  container.innerHTML = topProducts.map(([id, data], i) => `
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <span style="font-size:0.82rem;font-weight:700;color:#fff;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${data.name}">
+          <span style="color:#f59e0b;margin-right:6px;">#${i+1}</span>${data.name}
+        </span>
+        <span style="font-size:0.82rem;font-weight:800;color:#10b981;">Rs. ${data.revenue.toLocaleString()}</span>
+      </div>
+      <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:9999px;overflow:hidden;">
+        <div style="height:100%;width:${Math.round((data.revenue/maxRev)*100)}%;background:linear-gradient(90deg,#c8102e,#ff6b35,#f59e0b);border-radius:9999px;transition:width 0.6s ease;"></div>
+      </div>
+      <div style="font-size:0.72rem;color:#64748b;margin-top:3px;">${data.qty} units sold</div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   PENDING ORDERS QUICK-ACTION PANEL
+   ============================================================ */
+function renderPendingOrdersPanel() {
+  const container = document.getElementById('pending-orders-panel');
+  if (!container) return;
+
+  const pending = dbService.getOrders().filter(o => o.status === 'Pending');
+  const badge = document.getElementById('pending-panel-badge');
+  if (badge) badge.textContent = pending.length;
+
+  if (pending.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:20px;color:#64748b;font-size:0.85rem;"><i class="fa-solid fa-circle-check" style="color:#10b981;margin-right:6px;"></i>All orders processed!</div>`;
+    return;
+  }
+
+  container.innerHTML = pending.slice(0, 5).map(order => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #243047;gap:10px;">
+      <div style="min-width:0;">
+        <div style="font-weight:700;color:#ff4d6d;font-family:monospace;font-size:0.82rem;">${order.id}</div>
+        <div style="font-size:0.76rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${order.customerName} • ${order.city}</div>
+        <div style="font-size:0.76rem;color:#10b981;font-weight:700;">Rs. ${order.total.toLocaleString()}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0;">
+        <button class="table-action-btn" title="Confirm" style="background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.3);color:#10b981;"
+          onclick="window.updateOrderStatusSelect('${order.id}','Confirmed');renderPendingOrdersPanel();">
+          <i class="fa-solid fa-check"></i>
+        </button>
+        <button class="table-action-btn" title="View" onclick="window.viewOrderModal('${order.id}')">
+          <i class="fa-regular fa-eye"></i>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ============================================================
+   ACTIVITY LOG
+   ============================================================ */
+const ACTIVITY_LOG_KEY = 'gul_admin_activity_log';
+const MAX_LOG_ENTRIES = 100;
+
+function logActivity(action, detail = '') {
+  const log = JSON.parse(localStorage.getItem(ACTIVITY_LOG_KEY) || '[]');
+  log.unshift({
+    id: Date.now(),
+    action,
+    detail,
+    time: new Date().toISOString(),
+    admin: 'Admin'
+  });
+  if (log.length > MAX_LOG_ENTRIES) log.splice(MAX_LOG_ENTRIES);
+  localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(log));
+  renderActivityLog();
+}
+
+function initActivityLog() {
+  renderActivityLog();
+  // Log page open
+  logActivity('Admin panel opened', `Session started at ${new Date().toLocaleTimeString()}`);
+}
+
+function renderActivityLog() {
+  const container = document.getElementById('activity-log-list');
+  if (!container) return;
+
+  const log = JSON.parse(localStorage.getItem(ACTIVITY_LOG_KEY) || '[]');
+  if (log.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:30px;color:#64748b;font-size:0.85rem;">No activity recorded yet.</div>`;
+    return;
+  }
+
+  const iconMap = {
+    'Product': 'fa-boxes-stacked',
+    'Order': 'fa-cart-flatbed',
+    'Stock': 'fa-warehouse',
+    'Coupon': 'fa-ticket',
+    'Lead': 'fa-handshake',
+    'Settings': 'fa-sliders',
+    'Firebase': 'fa-fire',
+    'Admin': 'fa-gauge-high',
+    'Orders': 'fa-cart-flatbed',
+  };
+  const colorMap = {
+    'Product': '#3b82f6', 'Order': '#10b981', 'Stock': '#f59e0b',
+    'Coupon': '#8b5cf6', 'Lead': '#06b6d4', 'Settings': '#94a3b8',
+    'Firebase': '#f59e0b', 'Admin': '#c8102e', 'Orders': '#10b981',
+  };
+
+  container.innerHTML = log.slice(0, 50).map(entry => {
+    const key = Object.keys(iconMap).find(k => entry.action.includes(k)) || 'Admin';
+    const icon = iconMap[key]; const color = colorMap[key] || '#94a3b8';
+    const timeStr = new Date(entry.time).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    return `
+      <div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #1e293b;align-items:flex-start;">
+        <div style="width:32px;height:32px;border-radius:8px;background:${color}22;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="fa-solid ${icon}" style="color:${color};font-size:0.85rem;"></i>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:0.85rem;font-weight:700;color:#fff;">${entry.action}</div>
+          ${entry.detail ? `<div style="font-size:0.76rem;color:#64748b;margin-top:1px;">${entry.detail}</div>` : ''}
+        </div>
+        <div style="font-size:0.72rem;color:#475569;white-space:nowrap;flex-shrink:0;">${timeStr}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.clearActivityLog = function() {
+  if (confirm('Clear all activity log entries?')) {
+    localStorage.removeItem(ACTIVITY_LOG_KEY);
+    renderActivityLog();
+    adminNotify('Activity log cleared.', 'info');
+  }
+};
+
+/* ============================================================
+   NOTIFICATIONS PANEL
+   ============================================================ */
+const NOTIF_KEY = 'gul_admin_notifications';
+
+function initNotifications() {
+  // Generate smart notifications from data
+  generateSmartNotifications();
+  renderNotifications();
+  updateNotifBadge();
+
+  // Refresh every 60 seconds
+  setInterval(() => {
+    generateSmartNotifications();
+    renderNotifications();
+    updateNotifBadge();
+  }, 60000);
+}
+
+function generateSmartNotifications() {
+  const existing = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]');
+  const existingTypes = new Set(existing.map(n => n.type));
+  const newNotifs = [];
+
+  const orders = dbService.getOrders();
+  const products = dbService.getProducts();
+  const settings = (() => { try { return JSON.parse(localStorage.getItem('gul_foods_settings_v1') || '{}'); } catch(e) { return {}; } })();
+  const lowThreshold = settings.lowStockThreshold || 100;
+
+  // Pending orders notification
+  const pendingCount = orders.filter(o => o.status === 'Pending').length;
+  if (pendingCount > 0 && !existingTypes.has('pending_orders')) {
+    newNotifs.push({
+      id: 'pending_orders_' + Date.now(),
+      type: 'pending_orders',
+      title: `${pendingCount} Pending Order${pendingCount > 1 ? 's' : ''} Need Action`,
+      message: 'Confirm and process pending customer orders.',
+      icon: 'fa-cart-flatbed', color: '#f59e0b', read: false,
+      time: new Date().toISOString(), action: 'orders'
+    });
+  }
+
+  // Low stock notifications
+  const lowStock = products.filter(p => (p.stock || 0) < lowThreshold && (p.stock || 0) > 0);
+  if (lowStock.length > 0 && !existingTypes.has('low_stock')) {
+    newNotifs.push({
+      id: 'low_stock_' + Date.now(),
+      type: 'low_stock',
+      title: `${lowStock.length} Product${lowStock.length > 1 ? 's' : ''} Low on Stock`,
+      message: `${lowStock.slice(0,2).map(p => p.name.split(' ').slice(0,3).join(' ')).join(', ')}${lowStock.length > 2 ? ` +${lowStock.length-2} more` : ''}.`,
+      icon: 'fa-triangle-exclamation', color: '#ef4444', read: false,
+      time: new Date().toISOString(), action: 'products'
+    });
+  }
+
+  // Out of stock
+  const outOfStock = products.filter(p => (p.stock || 0) === 0);
+  if (outOfStock.length > 0 && !existingTypes.has('out_of_stock')) {
+    newNotifs.push({
+      id: 'out_of_stock_' + Date.now(),
+      type: 'out_of_stock',
+      title: `${outOfStock.length} Product${outOfStock.length > 1 ? 's' : ''} Out of Stock`,
+      message: outOfStock.slice(0,2).map(p => p.name.split(' ').slice(0,3).join(' ')).join(', '),
+      icon: 'fa-box-open', color: '#ef4444', read: false,
+      time: new Date().toISOString(), action: 'products'
+    });
+  }
+
+  // New B2B leads
+  const newLeads = dbService.getInquiries().filter(i => i.status === 'New Lead');
+  if (newLeads.length > 0 && !existingTypes.has('new_leads')) {
+    newNotifs.push({
+      id: 'new_leads_' + Date.now(),
+      type: 'new_leads',
+      title: `${newLeads.length} New Wholesale Lead${newLeads.length > 1 ? 's' : ''}`,
+      message: `${newLeads[0].companyName} and ${newLeads.length - 1} others are waiting for contact.`,
+      icon: 'fa-handshake', color: '#06b6d4', read: false,
+      time: new Date().toISOString(), action: 'leads'
+    });
+  }
+
+  if (newNotifs.length > 0) {
+    const updated = [...newNotifs, ...existing].slice(0, 50);
+    localStorage.setItem(NOTIF_KEY, JSON.stringify(updated));
+  }
+}
+
+function renderNotifications() {
+  const container = document.getElementById('notifications-list');
+  if (!container) return;
+
+  const notifs = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]');
+  if (notifs.length === 0) {
+    container.innerHTML = `
+      <div style="text-align:center;padding:40px 20px;color:#64748b;">
+        <i class="fa-solid fa-bell-slash" style="font-size:2.5rem;margin-bottom:12px;opacity:0.3;"></i>
+        <div style="font-weight:700;margin-bottom:4px;">All caught up!</div>
+        <div style="font-size:0.82rem;">No new notifications right now.</div>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = notifs.map(n => `
+    <div class="notif-item ${n.read ? 'read' : ''}" data-id="${n.id}"
+      style="display:flex;gap:14px;padding:14px 16px;border-bottom:1px solid #1e293b;cursor:pointer;transition:background 0.15s;${!n.read ? 'background:rgba(200,16,46,0.05);' : ''}"
+      onclick="window.markNotifRead('${n.id}','${n.action || ''}')">
+      <div style="width:38px;height:38px;border-radius:10px;background:${n.color}22;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fa-solid ${n.icon}" style="color:${n.color};font-size:1rem;"></i>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="font-size:0.88rem;font-weight:${n.read ? '600' : '800'};color:${n.read ? '#94a3b8' : '#fff'};">${n.title}</div>
+          ${!n.read ? '<span style="width:8px;height:8px;border-radius:50%;background:#c8102e;flex-shrink:0;margin-top:4px;"></span>' : ''}
+        </div>
+        <div style="font-size:0.78rem;color:#64748b;margin-top:2px;line-height:1.4;">${n.message}</div>
+        <div style="font-size:0.72rem;color:#334155;margin-top:4px;">
+          ${new Date(n.time).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateNotifBadge() {
+  const notifs = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]');
+  const unread = notifs.filter(n => !n.read).length;
+  const badge = document.getElementById('notif-badge');
+  if (badge) {
+    badge.textContent = unread;
+    badge.style.display = unread > 0 ? 'flex' : 'none';
+  }
+  // Update topbar bell badge
+  const topBadge = document.getElementById('topbar-notif-badge');
+  if (topBadge) {
+    topBadge.textContent = unread;
+    topBadge.style.display = unread > 0 ? 'inline-flex' : 'none';
+  }
+}
+
+window.markNotifRead = function(notifId, action) {
+  const notifs = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]');
+  const n = notifs.find(n => n.id === notifId);
+  if (n) { n.read = true; localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs)); }
+  renderNotifications();
+  updateNotifBadge();
+  // Navigate to relevant tab
+  if (action) {
+    const tab = document.querySelector(`[data-tab="${action}"]`);
+    if (tab) tab.click();
+  }
+};
+
+window.markAllNotifsRead = function() {
+  const notifs = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]');
+  notifs.forEach(n => n.read = true);
+  localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs));
+  renderNotifications();
+  updateNotifBadge();
+  adminNotify('All notifications marked as read.', 'info');
+};
+
+window.clearAllNotifs = function() {
+  if (confirm('Clear all notifications?')) {
+    localStorage.removeItem(NOTIF_KEY);
+    renderNotifications();
+    updateNotifBadge();
+    adminNotify('Notifications cleared.', 'info');
+  }
+};
+
+/* ============================================================
+   BULK ACTIONS FOR ORDERS
+   ============================================================ */
+window.bulkUpdateOrderStatus = function(newStatus) {
+  const checkboxes = document.querySelectorAll('.order-bulk-check:checked');
+  if (checkboxes.length === 0) { adminNotify('Select at least one order first.', 'warning'); return; }
+  if (!confirm(`Update ${checkboxes.length} orders to "${newStatus}"?`)) return;
+  checkboxes.forEach(cb => {
+    dbService.updateOrderStatus(cb.dataset.orderId, newStatus);
+  });
+  logActivity(`Bulk order update`, `${checkboxes.length} orders → ${newStatus}`);
+  adminNotify(`${checkboxes.length} orders updated to "${newStatus}"!`, 'success');
+};
+
+window.bulkDeleteOrders = function() {
+  const checkboxes = document.querySelectorAll('.order-bulk-check:checked');
+  if (checkboxes.length === 0) { adminNotify('Select at least one order first.', 'warning'); return; }
+  if (!confirm(`Delete ${checkboxes.length} selected orders? This cannot be undone.`)) return;
+  checkboxes.forEach(cb => dbService.deleteOrder(cb.dataset.orderId));
+  logActivity(`Bulk order delete`, `${checkboxes.length} orders removed`);
+  adminNotify(`${checkboxes.length} orders deleted.`, 'info');
+};
+
+window.toggleSelectAllOrders = function(masterCb) {
+  document.querySelectorAll('.order-bulk-check').forEach(cb => { cb.checked = masterCb.checked; });
+};
+
+/* ============================================================
+   BULK ACTIONS FOR PRODUCTS
+   ============================================================ */
+window.bulkDeleteProducts = function() {
+  const checkboxes = document.querySelectorAll('.prod-bulk-check:checked');
+  if (checkboxes.length === 0) { adminNotify('Select at least one product first.', 'warning'); return; }
+  if (!confirm(`Delete ${checkboxes.length} selected products? This cannot be undone.`)) return;
+  checkboxes.forEach(cb => dbService.deleteProduct(cb.dataset.prodId));
+  logActivity(`Bulk product delete`, `${checkboxes.length} products removed`);
+  adminNotify(`${checkboxes.length} products deleted.`, 'info');
+};
+
+window.toggleSelectAllProducts = function(masterCb) {
+  document.querySelectorAll('.prod-bulk-check').forEach(cb => { cb.checked = masterCb.checked; });
+};

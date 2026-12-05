@@ -26,7 +26,7 @@ const state = {
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
-  applyStoredSettings();   // Apply admin-saved settings before anything renders
+  applyStoredSettings();
   initState();
   initCategoryPills();
   initSearchAutocomplete();
@@ -42,6 +42,9 @@ document.addEventListener('DOMContentLoaded', () => {
   initB2BForm();
   initHeaderScroll();
   populateCheckoutCities();
+  initNewsletter();
+  initScrollToTop();
+  renderRecentlyViewed();
 });
 
 function initState() {
@@ -297,9 +300,9 @@ export function renderProducts() {
 
     if (filtered.length === 0) {
       grid.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: #fff; border-radius: 16px; border: 1px dashed #cbd5e1;">
-          <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 16px;"></i>
-          <h3 style="font-size: 1.3rem; font-weight: 700; color: #1e293b; margin-bottom: 8px;">No items match your search</h3>
+        <div style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; background: rgba(255,255,255,0.03); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.1);">
+          <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: rgba(255,255,255,0.15); margin-bottom: 16px;"></i>
+          <h3 style="font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 8px;">No items match your search</h3>
           <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 20px;">Try searching for "soup stock", "ketchup", "biryani", or select another category.</p>
           <button id="btn-reset-filters" class="btn-primary" style="margin: 0 auto;">View All 60 Products</button>
         </div>
@@ -898,6 +901,9 @@ function openQuickViewModal(productId) {
           <button class="btn-primary" id="qv-add-to-cart-btn" style="flex: 1; border-radius: 8px; min-width: 160px;">
             <i class="fa-solid fa-cart-plus"></i> Add To Cart
           </button>
+          <button onclick="window.shareProduct('${product.id}')" style="width:44px;height:48px;border-radius:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#94a3b8;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition:all 0.2s;flex-shrink:0;" title="Share this product">
+            <i class="fa-solid fa-share-nodes"></i>
+          </button>
         </div>
       </div>
     </div>
@@ -939,9 +945,9 @@ function openCheckoutModal() {
   const orderSummaryContainer = document.getElementById('checkout-order-summary-items');
   if (orderSummaryContainer) {
     orderSummaryContainer.innerHTML = state.cart.map(item => `
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; padding: 6px 0; border-bottom: 1px solid #f1f5f9;">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.84rem; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.07); color:#cbd5e1;">
         <span>${item.quantity}x ${item.name}</span>
-        <strong>Rs. ${(item.price * item.quantity).toLocaleString()}</strong>
+        <strong style="color:#fff;">Rs. ${(item.price * item.quantity).toLocaleString()}</strong>
       </div>
     `).join('');
   }
@@ -1039,8 +1045,17 @@ function handleOrderSubmission() {
   }
 
   const subtotal = calculateCartSubtotal();
-  const isFreeShip = subtotal >= GUL_STORE_INFO.freeShippingThreshold || (state.activeCoupon && state.activeCoupon.freeShipping);
-  const shippingFee = isFreeShip ? 0 : GUL_STORE_INFO.standardShippingFee;
+
+  // Enforce minimum order amount from admin settings
+  const savedSettings = (() => { try { return JSON.parse(localStorage.getItem('gul_foods_settings_v1') || '{}'); } catch(e) { return {}; } })();
+  const minOrder = savedSettings.minimumOrderAmount || 0;
+  if (minOrder > 0 && subtotal < minOrder) {
+    showToast(`Minimum order amount is Rs. ${minOrder.toLocaleString()}. Please add more items.`, 'error');
+    return;
+  }
+
+  const isFreeShip = subtotal >= (savedSettings.freeShippingThreshold || GUL_STORE_INFO.freeShippingThreshold) || (state.activeCoupon && state.activeCoupon.freeShipping);
+  const shippingFee = isFreeShip ? 0 : (savedSettings.standardShippingFee || GUL_STORE_INFO.standardShippingFee);
   const discount = state.activeCoupon ? (state.activeCoupon.discount || 0) : 0;
   const total = Math.max(0, subtotal + shippingFee - discount);
 
@@ -1433,3 +1448,127 @@ function closeModal(modalEl) {
   modalEl.classList.remove('active');
   document.body.style.overflow = '';
 }
+
+/* ============================================================
+   Recently Viewed Products
+   ============================================================ */
+const RECENTLY_VIEWED_KEY = 'gul_recently_viewed';
+const MAX_RECENTLY_VIEWED = 10;
+
+function trackRecentlyViewed(productId) {
+  let viewed = JSON.parse(localStorage.getItem(RECENTLY_VIEWED_KEY) || '[]');
+  viewed = viewed.filter(id => id !== productId);
+  viewed.unshift(productId);
+  if (viewed.length > MAX_RECENTLY_VIEWED) viewed = viewed.slice(0, MAX_RECENTLY_VIEWED);
+  localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(viewed));
+  renderRecentlyViewed();
+}
+
+function renderRecentlyViewed() {
+  const section = document.getElementById('recently-viewed-section');
+  const grid = document.getElementById('recently-viewed-grid');
+  if (!section || !grid) return;
+
+  const viewed = JSON.parse(localStorage.getItem(RECENTLY_VIEWED_KEY) || '[]');
+  const products = viewed.map(id => dbService.getProductById(id)).filter(Boolean).slice(0, 5);
+
+  if (products.length < 2) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+
+  grid.style.gridTemplateColumns = `repeat(${Math.min(products.length, 5)}, 1fr)`;
+  grid.innerHTML = products.map(p => `
+    <div class="product-card" data-id="${p.id}" style="cursor:pointer;" onclick="window._openQV('${p.id}')">
+      <div class="product-thumb-container" style="aspect-ratio:1/1; padding:12px;">
+        <img src="${p.image}" alt="${p.name}" loading="lazy">
+      </div>
+      <div class="product-card-body" style="padding:12px;">
+        <h3 class="product-card-title" style="font-size:0.82rem; height:auto; -webkit-line-clamp:2;">${p.name}</h3>
+        <div class="card-current-price" style="margin-top:6px;">Rs. ${p.price.toLocaleString()}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+window._openQV = function(id) { openQuickViewModal(id); };
+
+// Patch openQuickViewModal to track
+const _origOpenQV = openQuickViewModal;
+function openQuickViewModal(productId) {
+  trackRecentlyViewed(productId);
+  _origOpenQV(productId);
+}
+
+/* ============================================================
+   Newsletter Subscription
+   ============================================================ */
+function initNewsletter() {
+  const form = document.getElementById('newsletter-form');
+  if (!form) return;
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('newsletter-email')?.value.trim();
+    if (!email) return;
+
+    // Save to localStorage as subscriber list
+    const subscribers = JSON.parse(localStorage.getItem('gul_newsletter_subscribers') || '[]');
+    if (subscribers.includes(email)) {
+      showToast('You are already subscribed!', 'normal');
+      return;
+    }
+    subscribers.push(email);
+    localStorage.setItem('gul_newsletter_subscribers', JSON.stringify(subscribers));
+    showToast('🎉 Subscribed successfully! Exclusive deals coming your way.', 'success');
+    form.reset();
+  });
+}
+
+/* ============================================================
+   Scroll To Top Button
+   ============================================================ */
+function initScrollToTop() {
+  const btn = document.getElementById('scroll-to-top');
+  if (!btn) return;
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 400) {
+      btn.style.display = 'flex';
+      btn.style.opacity = '1';
+    } else {
+      btn.style.opacity = '0';
+      setTimeout(() => { if (window.scrollY <= 400) btn.style.display = 'none'; }, 300);
+    }
+  }, { passive: true });
+
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+/* ============================================================
+   Product Share Button
+   Adds share functionality to quick view modal
+   ============================================================ */
+window.shareProduct = function(productId) {
+  const product = dbService.getProductById(productId);
+  if (!product) return;
+
+  const shareData = {
+    title: `${product.name} — Gul Foods`,
+    text: `Check out ${product.name} at Rs. ${product.price.toLocaleString()} on Gul Foods!`,
+    url: window.location.href
+  };
+
+  if (navigator.share) {
+    navigator.share(shareData).catch(() => {});
+  } else {
+    // Fallback: copy to clipboard
+    const text = `${shareData.title}\n${shareData.text}\n${shareData.url}`;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Product link copied to clipboard!', 'success');
+    }).catch(() => {
+      showToast('Share: ' + shareData.url, 'normal');
+    });
+  }
+};
+

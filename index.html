@@ -267,15 +267,15 @@
   </section>
 
   <!-- Flash Deal & Promo Bar with Live Countdown -->
-  <section style="background: linear-gradient(90deg, #1e293b, #0f172a); color: #fff; padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
-    <div class="container" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-      <div style="display: flex; align-items: center; gap: 14px;">
-        <span style="background: #ef4444; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 4px; text-transform: uppercase;">Limited Offer</span>
-        <span style="font-size: 0.95rem; font-weight: 600;">Use coupon code <strong style="color: #fbbf24; font-family: monospace; font-size: 1.1rem; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px;">GUL10</strong> for flat 10% OFF!</span>
+  <section class="flash-deal-section" style="background: linear-gradient(90deg, #1a0533, #0f172a); color: #fff; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.08);">
+    <div class="container" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span style="background: linear-gradient(135deg,#e8192c,#ff6b35); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; letter-spacing:0.5px;">🔥 Limited Offer</span>
+        <span class="promo-text" style="font-size: 0.92rem; font-weight: 600; color:#e2e8f0;">Use coupon code <strong class="promo-code-badge" style="color: #fbbf24; font-family: monospace; font-size: 1.05rem; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px;">GUL10</strong> for flat 10% OFF!</span>
       </div>
-      <div style="display: flex; align-items: center; gap: 10px; font-size: 0.88rem;">
+      <div style="display: flex; align-items: center; gap: 10px; font-size: 0.86rem;">
         <span style="color: #94a3b8;"><i class="fa-regular fa-clock"></i> Deal Expires In:</span>
-        <div style="display: flex; gap: 6px; font-weight: 800; font-family: monospace; font-size: 1rem;">
+        <div style="display: flex; gap: 5px; font-weight: 800; font-family: monospace; font-size: 1rem;">
           <span id="deal-hours" style="background: #334155; padding: 4px 8px; border-radius: 4px;">14</span>:
           <span id="deal-mins" style="background: #334155; padding: 4px 8px; border-radius: 4px;">45</span>:
           <span id="deal-secs" style="background: #334155; padding: 4px 8px; border-radius: 4px;">20</span>
@@ -474,23 +474,73 @@
   </section>
 
   <!-- Brand Heritage & Quality Story -->
-  <section style="padding: 80px 0; background: #faf8f5;">
+  <section style="padding: 80px 0; background: linear-gradient(180deg,#0d0d1a,#12122a);">
     <div class="container" style="max-width: 1000px; text-align: center;">
-      <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--color-primary-subtle); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 20px;">
+      <div style="width: 64px; height: 64px; border-radius: 50%; background: rgba(232,25,44,0.15); border:1px solid rgba(232,25,44,0.3); color: #e8192c; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 20px;">
         <i class="fa-solid fa-leaf"></i>
       </div>
-      <h2 style="font-family: var(--font-serif); font-size: 2.4rem; font-weight: 800; color: #0f172a; margin-bottom: 16px;">
+      <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;background:linear-gradient(135deg,#e8192c,#ff6b35,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px;">Our Promise</div>
+      <h2 style="font-family: var(--font-serif); font-size: clamp(1.8rem,4vw,2.4rem); font-weight: 800; color: #fff; margin-bottom: 16px;">
         The Gul Foods Promise of Pure Culinary Excellence
       </h2>
-      <p style="font-size: 1.05rem; color: #475569; line-height: 1.8; margin-bottom: 30px;">
+      <p style="font-size: 1rem; color: #94a3b8; line-height: 1.8; margin-bottom: 36px; max-width:800px; margin-left:auto; margin-right:auto;">
         Founded in 1990, Gul Foods has remained unwavering in its commitment: never compromise on purity. While modern markets are filled with artificial thickeners and flavor imitations, our chicken soup stock uses genuine chicken extract, our ketchup is slow-simmered from field-ripe tomatoes, and our spices are cold-ground to preserve their precious natural essential oils.
       </p>
-      <div style="display: flex; justify-content: center; gap: 40px; flex-wrap: wrap; font-size: 0.95rem; font-weight: 700; color: #0f172a;">
-        <span><i class="fa-solid fa-check" style="color: #10b981;"></i> 0% Artificial Fillers</span>
-        <span><i class="fa-solid fa-check" style="color: #10b981;"></i> Laboratory Tested Purity</span>
-        <span><i class="fa-solid fa-check" style="color: #10b981;"></i> Modern Hygienic Packaging</span>
-        <span><i class="fa-solid fa-check" style="color: #10b981;"></i> 34+ Years Tradition</span>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 16px; max-width:900px; margin:0 auto;">
+        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px 16px;text-align:center;">
+          <i class="fa-solid fa-flask" style="color:#10b981;font-size:1.6rem;margin-bottom:8px;"></i>
+          <div style="font-weight:800;color:#fff;font-size:0.95rem;">0% Artificial Fillers</div>
+          <div style="font-size:0.78rem;color:#64748b;margin-top:4px;">No preservatives or fake flavors</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px 16px;text-align:center;">
+          <i class="fa-solid fa-microscope" style="color:#3b82f6;font-size:1.6rem;margin-bottom:8px;"></i>
+          <div style="font-weight:800;color:#fff;font-size:0.95rem;">Laboratory Tested Purity</div>
+          <div style="font-size:0.78rem;color:#64748b;margin-top:4px;">ISO 9001:2015 certified process</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px 16px;text-align:center;">
+          <i class="fa-solid fa-box-open" style="color:#f59e0b;font-size:1.6rem;margin-bottom:8px;"></i>
+          <div style="font-weight:800;color:#fff;font-size:0.95rem;">Hygienic Packaging</div>
+          <div style="font-size:0.78rem;color:#64748b;margin-top:4px;">Tamper-proof sealed packs</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px 16px;text-align:center;">
+          <i class="fa-solid fa-calendar-days" style="color:#8b5cf6;font-size:1.6rem;margin-bottom:8px;"></i>
+          <div style="font-weight:800;color:#fff;font-size:0.95rem;">34+ Years Tradition</div>
+          <div style="font-size:0.78rem;color:#64748b;margin-top:4px;">Trusted since 1990</div>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Recently Viewed Products -->
+  <section id="recently-viewed-section" style="padding:60px 0; background:#0d0d1a; display:none;">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:20px;">
+        <div>
+          <div class="section-subhead"><i class="fa-solid fa-clock-rotate-left"></i> Continue Shopping</div>
+          <h2 class="section-title">Recently Viewed</h2>
+        </div>
+      </div>
+      <div class="products-grid" id="recently-viewed-grid" style="grid-template-columns:repeat(5,1fr);"></div>
+    </div>
+  </section>
+
+  <!-- Newsletter Section -->
+  <section style="padding:70px 0; background:linear-gradient(135deg,#1a0533,#0d0d1a); border-top:1px solid rgba(255,255,255,0.06);">
+    <div class="container" style="max-width:680px; text-align:center;">
+      <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#e8192c,#ff6b35);display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;margin:0 auto 16px;box-shadow:0 0 24px rgba(232,25,44,0.4);">
+        <i class="fa-solid fa-envelope"></i>
+      </div>
+      <h2 style="font-family:var(--font-serif);font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:800;color:#fff;margin-bottom:10px;">Get Exclusive Deals & Recipes</h2>
+      <p style="color:#94a3b8;font-size:0.95rem;margin-bottom:28px;line-height:1.7;">Subscribe to get new product launches, flash deals, and exclusive Gul Foods recipes delivered to your inbox.</p>
+      <form id="newsletter-form" style="display:flex;gap:10px;max-width:480px;margin:0 auto;">
+        <input type="email" id="newsletter-email" placeholder="Enter your email address"
+          style="flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:9999px;padding:13px 20px;color:#fff;font-size:0.9rem;outline:none;"
+          required>
+        <button type="submit" class="btn-primary" style="white-space:nowrap;padding:13px 22px;border-radius:9999px;">
+          <i class="fa-solid fa-paper-plane"></i> Subscribe
+        </button>
+      </form>
+      <p style="color:#475569;font-size:0.76rem;margin-top:12px;">No spam. Unsubscribe anytime. We respect your privacy.</p>
     </div>
   </section>
 
@@ -570,122 +620,112 @@
         <i class="fa-solid fa-xmark"></i>
       </button>
       
-      <div style="padding: 32px;">
-        <h2 style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-bottom: 6px;">
+      <div style="padding: 28px 32px;">
+        <h2 style="font-family: var(--font-serif); font-size: 1.7rem; font-weight: 800; color: #fff; margin-bottom: 5px;">
           Express Checkout
         </h2>
-        <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 24px;">
+        <p style="color: #94a3b8; font-size: 0.88rem; margin-bottom: 22px;">
           Enter your delivery details. Cash on Delivery and online payments available.
         </p>
 
         <form id="checkout-form">
-          <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px;">
+          <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px;">
             
             <!-- Left: Delivery Details -->
             <div>
-              <h4 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
-                1. Delivery & Contact Information
+              <h4 style="font-size: 0.9rem; font-weight: 800; color: #fff; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; text-transform:uppercase; letter-spacing:0.5px;">
+                1. Delivery & Contact
               </h4>
 
               <div class="form-group">
-                <label class="form-label" style="color: #1e293b;">Full Name *</label>
-                <input type="text" id="chk-full-name" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" placeholder="Muhammad Ali" required>
+                <label class="form-label">Full Name *</label>
+                <input type="text" id="chk-full-name" class="form-control" placeholder="Muhammad Ali" required>
               </div>
 
               <div class="form-grid-2">
                 <div class="form-group">
-                  <label class="form-label" style="color: #1e293b;">Phone Number (+92) *</label>
-                  <input type="tel" id="chk-phone" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" placeholder="0300 1234567" required>
+                  <label class="form-label">Phone Number (+92) *</label>
+                  <input type="tel" id="chk-phone" class="form-control" placeholder="0300 1234567" required>
                 </div>
                 <div class="form-group">
-                  <label class="form-label" style="color: #1e293b;">Email Address</label>
-                  <input type="email" id="chk-email" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" placeholder="ali@gmail.com">
+                  <label class="form-label">Email Address</label>
+                  <input type="email" id="chk-email" class="form-control" placeholder="ali@gmail.com">
                 </div>
               </div>
 
               <div class="form-group">
-                <label class="form-label" style="color: #1e293b;">City *</label>
-                <select id="chk-city" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" required>
+                <label class="form-label">City *</label>
+                <select id="chk-city" class="form-control" required>
                   <option value="Karachi">Karachi</option>
-                  <option value="Lahore">Lahore</option>
-                  <option value="Islamabad">Islamabad</option>
-                  <option value="Rawalpindi">Rawalpindi</option>
-                  <option value="Faisalabad">Faisalabad</option>
-                  <option value="Multan">Multan</option>
-                  <option value="Peshawar">Peshawar</option>
-                  <option value="Quetta">Quetta</option>
-                  <option value="Sialkot">Sialkot</option>
-                  <option value="Gujranwala">Gujranwala</option>
-                  <option value="Hyderabad">Hyderabad</option>
-                  <option value="Other City in Pakistan">Other City in Pakistan</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label class="form-label" style="color: #1e293b;">Full Street Address *</label>
-                <textarea id="chk-address" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" rows="2" placeholder="House #, Street #, Sector / Area" required></textarea>
+                <label class="form-label">Full Street Address *</label>
+                <textarea id="chk-address" class="form-control" rows="2" placeholder="House #, Street #, Sector / Area" required></textarea>
               </div>
 
               <div class="form-group">
-                <label class="form-label" style="color: #1e293b;">Special Instructions / Delivery Notes</label>
-                <input type="text" id="chk-notes" class="form-control" style="background:#f8fafc; color:#1e293b; border-color:#cbd5e1;" placeholder="e.g. Call before delivery, landmark near mosque">
+                <label class="form-label">Delivery Notes (Optional)</label>
+                <input type="text" id="chk-notes" class="form-control" placeholder="e.g. Call before delivery, landmark near mosque">
               </div>
 
-              <h4 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin: 20px 0 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
-                2. Select Payment Method
+              <h4 style="font-size: 0.9rem; font-weight: 800; color: #fff; margin: 18px 0 12px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; text-transform:uppercase; letter-spacing:0.5px;">
+                2. Payment Method
               </h4>
 
               <div style="display: flex; flex-direction: column; gap: 10px;">
-                <label style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; cursor: pointer;">
+                <label data-pay="cod" style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); padding: 12px 14px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.12); cursor: pointer; transition:all 0.2s;">
                   <input type="radio" name="payment-method" value="Cash on Delivery" checked>
-                  <strong style="color: #0f172a;">Cash on Delivery (COD)</strong>
-                  <span style="margin-left: auto; color: #64748b; font-size: 0.8rem;">Pay at doorstep</span>
+                  <i class="fa-solid fa-money-bill-wave" style="color:#10b981;font-size:1.1rem;"></i>
+                  <strong style="color: #fff;">Cash on Delivery (COD)</strong>
+                  <span style="margin-left: auto; color: #94a3b8; font-size: 0.8rem;">Pay at doorstep</span>
                 </label>
 
-                <label style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; cursor: pointer;">
+                <label data-pay="jazz" style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); padding: 12px 14px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.12); cursor: pointer; transition:all 0.2s;">
                   <input type="radio" name="payment-method" value="JazzCash / EasyPaisa">
-                  <strong style="color: #0f172a;">JazzCash / EasyPaisa</strong>
-                  <span style="margin-left: auto; color: #10b981; font-size: 0.8rem; font-weight: 700;">Instant Mobile Transfer</span>
+                  <i class="fa-solid fa-mobile-screen" style="color:#f59e0b;font-size:1.1rem;"></i>
+                  <strong style="color: #fff;">JazzCash / EasyPaisa</strong>
+                  <span style="margin-left: auto; color: #10b981; font-size: 0.8rem; font-weight: 700;">Instant Transfer</span>
                 </label>
 
-                <label style="display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 12px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1; cursor: pointer;">
+                <label data-pay="card" style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); padding: 12px 14px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.12); cursor: pointer; transition:all 0.2s;">
                   <input type="radio" name="payment-method" value="Credit / Debit Card">
-                  <strong style="color: #0f172a;">Visa / Mastercard / UnionPay</strong>
-                  <span style="margin-left: auto; color: #2563eb; font-size: 0.8rem;">Secure Online</span>
+                  <i class="fa-brands fa-cc-visa" style="color:#3b82f6;font-size:1.1rem;"></i>
+                  <strong style="color: #fff;">Visa / Mastercard / UnionPay</strong>
+                  <span style="margin-left: auto; color: #3b82f6; font-size: 0.8rem;">Secure Online</span>
                 </label>
               </div>
             </div>
 
             <!-- Right: Order Summary -->
-            <div style="background: #faf8f5; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; flex-direction: column;">
-              <h4 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 14px;">
-                Order Summary
-              </h4>
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 20px; display: flex; flex-direction: column;">
+              <h4 style="font-size: 0.9rem; font-weight: 800; color: #fff; margin-bottom: 14px; text-transform:uppercase; letter-spacing:0.5px;">Order Summary</h4>
 
-              <div id="checkout-order-summary-items" style="max-height: 220px; overflow-y: auto; margin-bottom: 16px;">
+              <div id="checkout-order-summary-items" style="max-height: 200px; overflow-y: auto; margin-bottom: 14px; flex:1;">
                 <!-- items injected -->
               </div>
 
-              <div style="margin-top: auto; border-top: 1px solid #e2e8f0; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;">
-                <div style="display: flex; justify-content: space-between;">
+              <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; display: flex; flex-direction: column; gap: 7px; font-size: 0.88rem;">
+                <div style="display: flex; justify-content: space-between; color:#94a3b8;">
                   <span>Subtotal:</span>
-                  <strong id="chk-subtotal-val">Rs. 0</strong>
+                  <strong style="color:#fff;" id="chk-subtotal-val">Rs. 0</strong>
                 </div>
-                <div style="display: flex; justify-content: space-between;">
+                <div style="display: flex; justify-content: space-between; color:#94a3b8;">
                   <span>Shipping:</span>
-                  <strong id="chk-shipping-val">Rs. 200</strong>
+                  <strong style="color:#fff;" id="chk-shipping-val">Rs. 200</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between; color: #10b981;">
                   <span>Discount:</span>
                   <strong id="chk-discount-val">Rs. 0</strong>
                 </div>
-                <div style="display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 800; color: var(--color-primary); padding-top: 10px; border-top: 1px dashed #cbd5e1;">
-                  <span>Total:</span>
-                  <span id="chk-total-val">Rs. 0</span>
+                <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.1);">
+                  <span style="color:#fff;">Total:</span>
+                  <span id="chk-total-val" style="background:linear-gradient(135deg,#e8192c,#ff6b35,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Rs. 0</span>
                 </div>
               </div>
 
-              <button type="submit" class="btn-primary" style="margin-top: 20px; width: 100%; justify-content: center; font-size: 1.05rem;">
+              <button type="submit" class="btn-primary" style="margin-top: 18px; width: 100%; justify-content: center; font-size: 1rem; padding:14px;">
                 <i class="fa-solid fa-circle-check"></i> Confirm & Place Order
               </button>
             </div>
@@ -758,10 +798,10 @@
           Pakistan's premier FMCG food brand producing pure real chicken soup stock, authentic Chinese condiments, premium mayonnaise, recipe spice mixes, and traditional pickles.
         </p>
         <div style="display: flex; gap: 12px; font-size: 1.2rem;">
-          <a href="#" style="color: #94a3b8;"><i class="fa-brands fa-facebook"></i></a>
-          <a href="#" style="color: #94a3b8;"><i class="fa-brands fa-instagram"></i></a>
-          <a href="#" style="color: #94a3b8;"><i class="fa-brands fa-youtube"></i></a>
-          <a href="https://wa.me/923001234567" style="color: #25d366;"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="#" data-social="fb" style="color: #94a3b8; transition:color 0.2s;"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#" data-social="insta" style="color: #94a3b8; transition:color 0.2s;"><i class="fa-brands fa-instagram"></i></a>
+          <a href="#" data-social="yt" style="color: #94a3b8; transition:color 0.2s;"><i class="fa-brands fa-youtube"></i></a>
+          <a href="https://wa.me/923001234567" data-social="wa" style="color: #25d366;"><i class="fa-brands fa-whatsapp"></i></a>
         </div>
       </div>
 
@@ -817,6 +857,11 @@
   <a href="https://wa.me/923001234567?text=Hello%20Gul%20Foods%20I%20have%20an%20inquiry%20about%20your%20products" target="_blank" class="floating-whatsapp" title="Chat with Gul Foods on WhatsApp">
     <i class="fa-brands fa-whatsapp"></i>
   </a>
+
+  <!-- Scroll to Top Button -->
+  <button id="scroll-to-top" title="Back to top" style="position:fixed;bottom:88px;right:24px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;border:none;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 16px rgba(232,25,44,0.4);z-index:98;transition:all 0.3s ease;">
+    <i class="fa-solid fa-chevron-up"></i>
+  </button>
 
   <!-- Application Client Module -->
   <script type="module" src="assets/js/app.js"></script>
