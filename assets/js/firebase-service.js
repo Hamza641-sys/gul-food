@@ -1,4 +1,4 @@
-/**
+﻿/**
  * GUL FOODS - HYBRID FIREBASE & LOCAL STORAGE DATA SERVICE
  * Seamlessly transitions between Firebase Firestore (when configured) and 
  * high-speed browser persistent storage with complete data integrity.
@@ -169,7 +169,7 @@ class DataService {
       this.firestore = getFirestore(this.firebaseApp);
       this.auth = getAuth(this.firebaseApp);
       this.isFirebaseReady = true;
-      console.info('🔥 Gul Foods: Firebase Firestore & Auth successfully connected!');
+      console.info('ðŸ”¥ Gul Foods: Firebase Firestore & Auth successfully connected!');
       this.notifyListeners('firebase_status', { connected: true, projectId: config.projectId });
     } catch (err) {
       console.warn('Firebase init error (continuing with LocalStorage DB):', err);
@@ -710,3 +710,4 @@ class DataService {
 }
 
 export const dbService = new DataService();
+

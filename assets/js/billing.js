@@ -1,4 +1,4 @@
-/**
+﻿/**
  * GUL FOODS - ENTERPRISE BILLING & TAX INVOICE PRINT ENGINE v2.0
  * Official A4 Corporate Invoice & 80mm Thermal POS Packing Slip Generator
  * Fixed: thermal slip number formatting, modal close button styles
@@ -79,7 +79,7 @@ export class BillingEngine {
             <div>
               <h1 style="font-size:1.6rem;font-weight:800;color:#c8102e;margin:0;line-height:1.1;">GUL FOODS (PVT) LIMITED</h1>
               <div style="font-size:0.85rem;font-weight:700;color:#d97706;text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Taste of Purity • Since 1990</div>
-              <div style="font-size:0.78rem;color:#64748b;margin-top:4px;">Plot 42-B, Sector 15, Korangi Industrial Area, Karachi, Pakistan<br>UAN: +92 300 1234567 | NTN: 4291840-7 | STRN: 17009842101</div>
+              <div style="font-size:0.78rem;color:#64748b;margin-top:4px;">Plot 42-B, Sector 15, Korangi Industrial Area, Karachi, Pakistan<br>WhatsApp: +92 329 9308737 | Prop: M. Nouman Khan | gulfoods5@gmail.com</div>
             </div>
           </div>
           <div style="text-align:right;">
@@ -94,16 +94,16 @@ export class BillingEngine {
           <div>
             <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#64748b;letter-spacing:0.5px;margin-bottom:4px;">Billed & Delivered To:</div>
             <div style="font-size:1.05rem;font-weight:800;color:#0f172a;margin-bottom:2px;">${order.customerName}</div>
-            <div style="font-size:0.85rem;color:#334155;margin-bottom:4px;">📞 ${order.phone}</div>
-            ${order.email && order.email !== 'N/A' ? `<div style="font-size:0.85rem;color:#334155;margin-bottom:4px;">✉ ${order.email}</div>` : ''}
-            <div style="font-size:0.85rem;color:#334155;line-height:1.4;margin-top:6px;">📍 <strong>${order.city}:</strong> ${order.address}</div>
+            <div style="font-size:0.85rem;color:#334155;margin-bottom:4px;">ðŸ“ž ${order.phone}</div>
+            ${order.email && order.email !== 'N/A' ? `<div style="font-size:0.85rem;color:#334155;margin-bottom:4px;">âœ‰ ${order.email}</div>` : ''}
+            <div style="font-size:0.85rem;color:#334155;line-height:1.4;margin-top:6px;">ðŸ“ <strong>${order.city}:</strong> ${order.address}</div>
           </div>
           <div style="border-left:1px solid #e2e8f0;padding-left:20px;">
             <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:#64748b;letter-spacing:0.5px;margin-bottom:4px;">Order & Payment Terms:</div>
             <div style="font-size:0.88rem;margin-bottom:6px;">Payment: <strong>${order.paymentMethod}</strong></div>
             <div style="font-size:0.88rem;margin-bottom:6px;">Status: <strong style="color:${order.paymentMethod === 'Cash on Delivery' ? '#d97706' : '#10b981'};">${order.paymentStatus || (order.paymentMethod === 'Cash on Delivery' ? 'Collect on Doorstep (COD)' : 'Paid / Verified')}</strong></div>
             <div style="font-size:0.88rem;margin-bottom:6px;">Courier: <strong>Gul Express / TCS Logistics</strong></div>
-            ${order.notes ? `<div style="font-size:0.82rem;background:#fef3c7;color:#92400e;padding:6px 10px;border-radius:6px;margin-top:8px;">📝 Note: "${order.notes}"</div>` : ''}
+            ${order.notes ? `<div style="font-size:0.82rem;background:#fef3c7;color:#92400e;padding:6px 10px;border-radius:6px;margin-top:8px;">ðŸ“ Note: "${order.notes}"</div>` : ''}
           </div>
         </div>
 
@@ -135,7 +135,7 @@ export class BillingEngine {
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;gap:20px;">
           <div style="max-width:360px;">
             <div style="border:1px dashed #cbd5e1;border-radius:8px;padding:12px;font-size:0.78rem;color:#64748b;background:#faf8f5;">
-              <strong style="color:#0f172a;display:block;margin-bottom:4px;">✅ 100% Halal & Pure Quality Guarantee</strong>
+              <strong style="color:#0f172a;display:block;margin-bottom:4px;">âœ… 100% Halal & Pure Quality Guarantee</strong>
               Manufactured under ISO 9001:2015 hygiene standards. If any seal is broken upon arrival, please return to courier rider immediately.
             </div>
             <div style="margin-top:14px;font-size:0.75rem;color:#94a3b8;font-family:monospace;">BARCODE: ||| || |||| ||||||| |||||| ${order.id}</div>
@@ -160,7 +160,7 @@ export class BillingEngine {
 
         <div style="border-top:1px solid #e2e8f0;padding-top:18px;display:flex;justify-content:space-between;align-items:flex-end;font-size:0.8rem;color:#64748b;flex-wrap:wrap;gap:12px;">
           <div>
-            <div>Thank you for choosing <strong>Gul Foods</strong> — Taste of Purity Since 1990.</div>
+            <div>Thank you for choosing <strong>Gul Foods</strong> â€” Taste of Purity Since 1990.</div>
             <div style="margin-top:2px;">For inquiries: <strong style="color:#0f172a;">support@gulfoods.com.pk</strong></div>
           </div>
           <div style="text-align:center;width:200px;">
@@ -181,7 +181,7 @@ export class BillingEngine {
         <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:8px;margin-bottom:8px;">
           <h2 style="margin:0;font-size:18px;">GUL FOODS</h2>
           <div style="font-size:10px;">Taste of Purity Since 1990</div>
-          <div style="font-size:10px;">UAN: +92 300 1234567</div>
+          <div style="font-size:10px;">WhatsApp: +92 329 9308737</div>
           <div style="margin-top:4px;font-weight:bold;">RIDER PACKING SLIP</div>
         </div>
         <div style="margin-bottom:8px;font-size:11px;">
@@ -195,12 +195,12 @@ export class BillingEngine {
         </div>
         <div style="border-top:1px dashed #000;border-bottom:1px dashed #000;padding:6px 0;margin-bottom:8px;">
           <div style="display:flex;justify-content:space-between;font-weight:bold;margin-bottom:4px;">
-            <span>ITEM</span><span>QTY × AMT</span>
+            <span>ITEM</span><span>QTY Ã— AMT</span>
           </div>
           ${order.items.map(item => `
             <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px;">
               <span style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name.substring(0, 22)}</span>
-              <span>${item.quantity} × Rs.${item.price.toLocaleString()}</span>
+              <span>${item.quantity} Ã— Rs.${item.price.toLocaleString()}</span>
             </div>
           `).join('')}
         </div>
@@ -214,7 +214,7 @@ export class BillingEngine {
         </div>
         ${order.notes ? `<div style="border:1px solid #000;padding:4px;font-size:10px;margin-bottom:8px;">NOTE: ${order.notes}</div>` : ''}
         <div style="text-align:center;font-size:10px;border-top:1px dashed #000;padding-top:6px;">
-          Thank you for buying Gul Foods!<br>100% Halal • Since 1990
+          Thank you for buying Gul Foods!<br>100% Halal â€¢ Since 1990
         </div>
       </div>
     `;
@@ -257,3 +257,6 @@ export class BillingEngine {
 window.printInvoice = function(orderId) {
   BillingEngine.showInvoiceModal(orderId);
 };
+
+
+

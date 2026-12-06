@@ -1,17 +1,17 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gul Foods | Enterprise Admin Command Center</title>
-  <meta name="description" content="Gul Foods Admin Dashboard — manage products, orders, coupons, analytics, and Firebase sync.">
+  <meta name="description" content="Gul Foods Admin Dashboard â€” manage products, orders, coupons, analytics, and Firebase sync.">
   <link rel="icon" href="assets/images/gul_sauces_lineup.png" type="image/png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <link rel="stylesheet" href="assets/css/admin.css">
   <style>
-    /* ══════════════════════════════════════════
-       ADMIN LOGIN SCREEN — FULLY MOBILE RESPONSIVE
-       ══════════════════════════════════════════ */
+    /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       ADMIN LOGIN SCREEN â€” FULLY MOBILE RESPONSIVE
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
     #admin-login-screen {
       position: fixed;
       inset: 0;
@@ -129,9 +129,9 @@
 </head>
 <body class="admin-body login-active">
 
-  <!-- ═══════════════════════════════════════════
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
        ADMIN LOGIN SCREEN
-       ═══════════════════════════════════════════ -->
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
   <div id="admin-login-screen">
     <div class="login-card">
 
@@ -178,14 +178,14 @@
 
       <div class="login-hint">
         <strong>Default credentials</strong><br>
-        Username: <strong style="color:#c8102e;">admin</strong> &nbsp;•&nbsp; Password: <strong style="color:#c8102e;">GulFoods@2026</strong>
+        Username: <strong style="color:#c8102e;">admin</strong> &nbsp;â€¢&nbsp; Password: <strong style="color:#c8102e;">GulFoods@2026</strong>
       </div>
 
     </div>
   </div>
 
   <script>
-    // ── Admin Credentials ────────────────────────────────
+    // â”€â”€ Admin Credentials â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     const ADMIN_CREDENTIALS = [
       { username: 'admin',    password: 'GulFoods@2026' },
       { username: 'gulfoods', password: 'GulAdmin#90'   },
@@ -361,9 +361,9 @@
     </nav>
 
     <div class="sidebar-footer">
-      <a href="index.html" class="sidebar-back-link">
+      <a href="index.html" class="sidebar-back-link" style="background:rgba(232,25,44,0.1);border:1px solid rgba(232,25,44,0.25);color:#ff4d6d;border-radius:var(--r-sm);padding:12px 14px;font-weight:700;">
         <i class="fa-solid fa-arrow-left"></i>
-        <span>Back to Storefront</span>
+        <span>â† Back to Website</span>
       </a>
     </div>
   </aside>
@@ -390,6 +390,15 @@
           <i class="fa-solid fa-bell"></i>
           <span id="topbar-notif-badge" style="position:absolute;top:-4px;right:-4px;background:#c8102e;color:#fff;font-size:0.65rem;font-weight:800;min-width:17px;height:17px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--admin-bg-surface);">0</span>
         </button>
+
+        <!-- View Website Button -->
+        <a href="index.html" target="_blank"
+          style="display:flex;align-items:center;gap:6px;background:rgba(232,25,44,0.12);border:1px solid rgba(232,25,44,0.3);color:#ff4d6d;font-size:0.78rem;font-weight:700;padding:7px 12px;border-radius:var(--admin-radius-sm);text-decoration:none;white-space:nowrap;transition:all 0.2s;"
+          onmouseover="this.style.background='rgba(232,25,44,0.2)'" onmouseout="this.style.background='rgba(232,25,44,0.12)'"
+          title="Open Website">
+          <i class="fa-solid fa-globe"></i>
+          <span class="admin-profile-name">View Website</span>
+        </a>
         <div class="db-status-pill local" id="admin-db-status-pill">
           <span class="status-dot"></span>
           <span id="admin-db-status-text">Local Persistent DB</span>
@@ -513,7 +522,7 @@
 
         <div class="charts-grid-2">
           <div class="chart-card">
-            <h4><i class="fa-solid fa-chart-line"></i> Daily Revenue — Last 7 Days</h4>
+            <h4><i class="fa-solid fa-chart-line"></i> Daily Revenue â€” Last 7 Days</h4>
             <div class="chart-canvas-wrap">
               <canvas id="chart-revenue"></canvas>
             </div>
@@ -534,7 +543,7 @@
             </div>
           </div>
           <div class="chart-card">
-            <h4><i class="fa-solid fa-calendar-days"></i> Monthly Revenue — Last 6 Months</h4>
+            <h4><i class="fa-solid fa-calendar-days"></i> Monthly Revenue â€” Last 6 Months</h4>
             <div class="chart-canvas-wrap">
               <canvas id="chart-monthly-revenue"></canvas>
             </div>
@@ -733,7 +742,7 @@
             </select>
           </div>
 
-          <!-- Bulk Actions Toolbar — Products -->
+          <!-- Bulk Actions Toolbar â€” Products -->
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px;background:rgba(255,255,255,0.03);border-radius:var(--admin-radius-sm);border:1px solid var(--admin-border);flex-wrap:wrap;">
             <span style="font-size:0.8rem;color:#64748b;font-weight:600;">Bulk Actions:</span>
             <button class="btn-admin-secondary" style="font-size:0.8rem;padding:6px 12px;" onclick="window.bulkDeleteProducts()">
@@ -790,7 +799,7 @@
             </div>
           </div>
 
-          <!-- Bulk Actions Toolbar — Orders -->
+          <!-- Bulk Actions Toolbar â€” Orders -->
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 14px;background:rgba(255,255,255,0.03);border-radius:var(--admin-radius-sm);border:1px solid var(--admin-border);flex-wrap:wrap;">
             <span style="font-size:0.8rem;color:#64748b;font-weight:600;">Bulk Actions:</span>
             <button class="btn-admin-secondary" style="font-size:0.8rem;padding:6px 12px;" onclick="window.bulkUpdateOrderStatus('Confirmed')">
@@ -992,13 +1001,13 @@
 
       <!-- ==========================================
       <!-- ==========================================
-           TAB 9: STORE SETTINGS — FULL COMPLETE
+           TAB 9: STORE SETTINGS â€” FULL COMPLETE
            ========================================== -->
       <section class="admin-tab-pane" id="tab-pane-settings">
 
         <form id="admin-settings-form">
 
-          <!-- ── 1. Store Identity ─────────────────────── -->
+          <!-- â”€â”€ 1. Store Identity â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
           <div class="admin-card" style="margin-bottom:20px;">
             <div class="admin-card-header">
               <div class="admin-card-title">
@@ -1017,11 +1026,11 @@
               </div>
               <div>
                 <label class="set-label">Customer Hotline Phone</label>
-                <input type="text" id="set-store-phone" class="admin-input" style="width:100%;" placeholder="+92 300 1234567">
+                <input type="text" id="set-store-phone" class="admin-input" style="width:100%;" placeholder="+92 329 9308737">
               </div>
               <div>
                 <label class="set-label">WhatsApp Number (with country code)</label>
-                <input type="text" id="set-store-wa" class="admin-input" style="width:100%;" placeholder="+923001234567">
+                <input type="text" id="set-store-wa" class="admin-input" style="width:100%;" placeholder="+923299308737">
               </div>
               <div>
                 <label class="set-label">Orders / Support Email</label>
@@ -1046,12 +1055,12 @@
             </div>
           </div>
 
-          <!-- ── 2. Hero Section ───────────────────────── -->
+          <!-- â”€â”€ 2. Hero Section â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
           <div class="admin-card" style="margin-bottom:20px;">
             <div class="admin-card-header">
               <div class="admin-card-title">
                 <h3><i class="fa-solid fa-image" style="color:#f59e0b;margin-right:8px;"></i>Hero Section</h3>
-                <p>Control the main banner — headline, subtitle, background image, and call-to-action buttons.</p>
+                <p>Control the main banner â€” headline, subtitle, background image, and call-to-action buttons.</p>
               </div>
             </div>
             <div class="settings-grid-2">
@@ -1084,7 +1093,7 @@
             </div>
           </div>
 
-          <!-- ── 3. Hero Stats ─────────────────────────── -->
+          <!-- â”€â”€ 3. Hero Stats â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
           <div class="admin-card" style="margin-bottom:20px;">
             <div class="admin-card-header">
               <div class="admin-card-title">
@@ -1112,7 +1121,7 @@
             </div>
           </div>
 
-          <!-- ── 4. Promo / Flash Deal Banner ─────────── -->
+          <!-- â”€â”€ 4. Promo / Flash Deal Banner â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
           <div class="admin-card" style="margin-bottom:20px;">
             <div class="admin-card-header">
               <div class="admin-card-title">
@@ -1142,7 +1151,7 @@
             </div>
           </div>
 
-          <!-- ── 5. Shipping & Pricing ─────────────────── -->
+          <!-- â”€â”€ 5. Shipping & Pricing â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
           <div class="admin-card" style="margin-bottom:20px;">
             <div class="admin-card-header">
               <div class="admin-card-title">
@@ -1174,7 +1183,7 @@
             </div>
           </div>
 
-          <!-- ── 6. Payment Methods ────────────────────── -->
+          <!-- â”€â”€ 6. Payment Methods â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
           <div class="admin-card" style="margin-bottom:20px;">
             <div class="admin-card-header">
               <div class="admin-card-title">
@@ -1209,7 +1218,7 @@
             </div>
           </div>
 
-          <!-- ── 7. Social Media Links ──────────────────── -->
+          <!-- â”€â”€ 7. Social Media Links â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
           <div class="admin-card" style="margin-bottom:20px;">
             <div class="admin-card-header">
               <div class="admin-card-title">
@@ -1232,12 +1241,12 @@
               </div>
               <div>
                 <label class="set-label"><i class="fa-brands fa-whatsapp" style="color:#25d366;"></i> WhatsApp Link (wa.me format)</label>
-                <input type="url" id="set-wa-url" class="admin-input" style="width:100%;" placeholder="https://wa.me/923001234567">
+                <input type="url" id="set-wa-url" class="admin-input" style="width:100%;" placeholder="https://wa.me/923299308737">
               </div>
             </div>
           </div>
 
-          <!-- ── 8. Footer ──────────────────────────────── -->
+          <!-- â”€â”€ 8. Footer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
           <div class="admin-card" style="margin-bottom:24px;">
             <div class="admin-card-header">
               <div class="admin-card-title">
@@ -1248,7 +1257,7 @@
             <div style="display:flex;flex-direction:column;gap:16px;">
               <div>
                 <label class="set-label">Copyright Line</label>
-                <input type="text" id="set-footer-copy" class="admin-input" style="width:100%;" placeholder="© 1990 - 2026 Gul Foods (Pvt) Limited. All Rights Reserved.">
+                <input type="text" id="set-footer-copy" class="admin-input" style="width:100%;" placeholder="Â© 1990 - 2026 Gul Foods (Pvt) Limited. All Rights Reserved.">
               </div>
               <div>
                 <label class="set-label">Footer Brand Description</label>
@@ -1257,7 +1266,7 @@
             </div>
           </div>
 
-          <!-- ── Save & Reset Buttons ───────────────────── -->
+          <!-- â”€â”€ Save & Reset Buttons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
           <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:20px 0;">
             <button type="submit" class="btn-admin-primary" style="padding:14px 32px;font-size:1rem;">
               <i class="fa-solid fa-floppy-disk"></i> Save All Settings
@@ -1270,7 +1279,7 @@
 
         </form>
 
-        <!-- ── Backup & Restore (hidden from sidebar, inside settings) ─── -->
+        <!-- â”€â”€ Backup & Restore (hidden from sidebar, inside settings) â”€â”€â”€ -->
         <div class="admin-card" style="margin-top:8px;">
           <div class="admin-card-header">
             <div class="admin-card-title">
@@ -1307,7 +1316,7 @@
           </div>
         </div>
 
-        <!-- ── Change Admin Password ─────────────────── -->
+        <!-- â”€â”€ Change Admin Password â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
         <div class="admin-card" style="margin-top:8px;">
           <div class="admin-card-header">
             <div class="admin-card-title">
@@ -1419,3 +1428,4 @@
   <script type="module" src="assets/js/admin.js"></script>
 </body>
 </html>
+
