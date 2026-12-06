@@ -75,10 +75,20 @@
       border-color:#c8102e; box-shadow:0 0 0 3px rgba(200,16,46,0.2);
     }
     .login-field input::placeholder { color:#334155; }
+    /* Password field gets extra right padding for the eye button */
+    #login-password { padding-right: 42px !important; }
     #toggle-password {
-      position:absolute; right:10px; top:50%; transform:translateY(-50%);
+      position:absolute; right:0; top:0; bottom:0;
+      width:40px;
       background:none; border:none; color:#475569; cursor:pointer;
-      font-size:0.9rem; padding:4px; pointer-events:auto;
+      font-size:0.88rem; pointer-events:auto;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; z-index:2;
+    }
+    #toggle-password:hover { color:#94a3b8; }
+    /* Input wrap clips the button cleanly */
+    .login-field .input-wrap {
+      position:relative; border-radius:9px; overflow:hidden; display:flex; align-items:center;
     }
     .login-error {
       background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3);
@@ -155,8 +165,7 @@
           <div class="input-wrap">
             <i class="fa-solid fa-lock"></i>
             <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password">
-            <button type="button" id="toggle-password"
-              style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#475569;cursor:pointer;font-size:0.95rem;">
+            <button type="button" id="toggle-password" aria-label="Toggle password visibility">
               <i class="fa-regular fa-eye"></i>
             </button>
           </div>
