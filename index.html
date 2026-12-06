@@ -929,6 +929,9 @@
   // ── CLOSE ON OUTSIDE CLICK ───────────────────────────────────
   document.addEventListener('click', function(e) {
     if (!_authDropdownOpen) return;
+    // Don't close if modal is open
+    var modal = document.getElementById('gul-auth-modal');
+    if (modal && modal.style.display === 'flex') return;
     var dd   = document.getElementById('account-dropdown');
     var wrap = document.getElementById('auth-btn-wrap');
     if (dd && wrap && !dd.contains(e.target) && !wrap.contains(e.target)) {
@@ -994,13 +997,17 @@
 
       dd.querySelector('#dd-signin').addEventListener('click', function(e) {
         e.stopPropagation();
-        _closeDD();
-        setTimeout(function() { openAuthModal('login'); }, 50);
+        e.preventDefault();
+        document.getElementById('account-dropdown').style.display = 'none';
+        _authDropdownOpen = false;
+        openAuthModal('login');
       });
       dd.querySelector('#dd-register').addEventListener('click', function(e) {
         e.stopPropagation();
-        _closeDD();
-        setTimeout(function() { openAuthModal('register'); }, 50);
+        e.preventDefault();
+        document.getElementById('account-dropdown').style.display = 'none';
+        _authDropdownOpen = false;
+        openAuthModal('register');
       });
     }
   }
@@ -1026,6 +1033,8 @@
 
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    // Stop clicks inside modal from bubbling to document
+    box.onclick = function(e) { e.stopPropagation(); };
 
     var fbReady = false;
     try {
