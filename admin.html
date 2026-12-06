@@ -354,11 +354,6 @@
         <span>Activity Log</span>
       </div>
 
-      <div class="admin-nav-item" data-tab="firebase">
-        <i class="fa-solid fa-fire" style="color:#f59e0b;"></i>
-        <span>Firebase & Cloud Sync</span>
-      </div>
-
       <div class="admin-nav-item" data-tab="settings">
         <i class="fa-solid fa-sliders"></i>
         <span>Store Settings</span>
@@ -996,94 +991,6 @@
       </section>
 
       <!-- ==========================================
-           TAB 10: FIREBASE & CLOUD BACKEND HUB
-           ========================================== -->
-      <section class="admin-tab-pane" id="tab-pane-firebase">
-
-        <div class="firebase-hero-box">
-          <div class="firebase-hero-text">
-            <h3><i class="fa-solid fa-fire" style="color:#f59e0b;"></i> Firebase Backend Integration Hub</h3>
-            <p>Your store is fully Firebase-ready. Paste your Firebase Web App configuration below to connect Firestore. Push all 60 products with one click.</p>
-          </div>
-          <button class="btn-admin-primary" id="btn-seed-firestore" style="white-space:nowrap;background:linear-gradient(135deg,#f59e0b,#d97706);box-shadow:0 4px 14px rgba(245,158,11,0.4);">
-            <i class="fa-solid fa-cloud-arrow-up"></i> Sync All 60 Products to Firestore
-          </button>
-        </div>
-
-        <div class="admin-firebase-grid">
-
-          <div class="admin-card">
-            <div class="admin-card-header">
-              <div class="admin-card-title">
-                <h3>Firebase Configuration Credentials</h3>
-                <p>Copy from Firebase Console → Project Settings → Web App.</p>
-              </div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:14px;">
-              <div>
-                <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:4px;">API Key (apiKey)</label>
-                <input type="text" id="fb-api-key" class="admin-input" style="width:100%;font-family:monospace;" placeholder="AIzaSy...">
-              </div>
-              <div>
-                <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:4px;">Project ID (projectId)</label>
-                <input type="text" id="fb-project-id" class="admin-input" style="width:100%;font-family:monospace;" placeholder="gul-foods-official">
-              </div>
-              <div>
-                <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:4px;">Auth Domain (authDomain)</label>
-                <input type="text" id="fb-auth-domain" class="admin-input" style="width:100%;font-family:monospace;" placeholder="project.firebaseapp.com">
-              </div>
-              <div>
-                <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:4px;">Storage Bucket (storageBucket)</label>
-                <input type="text" id="fb-storage-bucket" class="admin-input" style="width:100%;font-family:monospace;" placeholder="project.appspot.com">
-              </div>
-              <!-- FIXED: messagingSenderId now has its own input field -->
-              <div>
-                <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:4px;">Messaging Sender ID (messagingSenderId)</label>
-                <input type="text" id="fb-messaging-sender-id" class="admin-input" style="width:100%;font-family:monospace;" placeholder="123456789012">
-              </div>
-              <div>
-                <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:4px;">App ID (appId)</label>
-                <input type="text" id="fb-app-id" class="admin-input" style="width:100%;font-family:monospace;" placeholder="1:12345:web:abcdef">
-              </div>
-              <button class="btn-admin-primary" id="btn-save-firebase-config" style="margin-top:10px;">
-                <i class="fa-solid fa-floppy-disk"></i> Save & Connect Firebase
-              </button>
-            </div>
-          </div>
-
-          <div class="admin-card">
-            <div class="admin-card-header">
-              <div class="admin-card-title">
-                <h3>Database Backup & Utilities</h3>
-                <p>Export JSON backups or reset to defaults.</p>
-              </div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:16px;">
-              <div style="background:#0f172a;padding:16px;border-radius:8px;border:1px solid #243047;">
-                <h4 style="font-size:0.9rem;color:#fff;margin-bottom:6px;"><i class="fa-solid fa-download"></i> Export Complete Database</h4>
-                <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:12px;">Download all products, orders, coupons, and inquiries as a JSON backup.</p>
-                <button class="btn-admin-secondary" id="btn-export-backup" style="width:100%;justify-content:center;">
-                  <i class="fa-solid fa-download"></i> Download JSON Backup
-                </button>
-              </div>
-              <div style="background:#0f172a;padding:16px;border-radius:8px;border:1px solid #243047;">
-                <h4 style="font-size:0.9rem;color:#fff;margin-bottom:6px;"><i class="fa-solid fa-upload"></i> Restore from Backup</h4>
-                <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:12px;">Upload a previously exported Gul Foods database file.</p>
-                <input type="file" id="input-import-backup" accept=".json" style="font-size:0.8rem;color:#94a3b8;width:100%;">
-              </div>
-              <div style="background:#0f172a;padding:16px;border-radius:8px;border:1px solid rgba(239,68,68,0.3);">
-                <h4 style="font-size:0.9rem;color:#ef4444;margin-bottom:6px;"><i class="fa-solid fa-rotate-left"></i> Factory Reset</h4>
-                <p style="font-size:0.8rem;color:#94a3b8;margin-bottom:12px;">Restore original 60 products and demo data.</p>
-                <button class="btn-admin-secondary" id="btn-reset-db" style="width:100%;justify-content:center;color:#ef4444;border-color:rgba(239,68,68,0.3);">
-                  Reset to Factory Defaults
-                </button>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
       <!-- ==========================================
            TAB 9: STORE SETTINGS — FULL COMPLETE
            ========================================== -->
@@ -1362,6 +1269,43 @@
           </div>
 
         </form>
+
+        <!-- ── Backup & Restore (hidden from sidebar, inside settings) ─── -->
+        <div class="admin-card" style="margin-top:8px;">
+          <div class="admin-card-header">
+            <div class="admin-card-title">
+              <h3><i class="fa-solid fa-database" style="color:#06b6d4;margin-right:8px;"></i>Data Backup & Restore</h3>
+              <p>Export a full backup of all products, orders, coupons and inquiries, or restore from a previous backup.</p>
+            </div>
+          </div>
+          <div class="settings-grid-3">
+            <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:16px;">
+              <h4 style="font-size:0.88rem;color:#fff;margin-bottom:6px;display:flex;align-items:center;gap:7px;">
+                <i class="fa-solid fa-download" style="color:#10b981;"></i> Export Backup
+              </h4>
+              <p style="font-size:0.76rem;color:#64748b;margin-bottom:12px;">Download all data as a JSON file.</p>
+              <button class="btn-admin-secondary w-full" id="btn-export-backup" style="justify-content:center;">
+                <i class="fa-solid fa-download"></i> Download Backup
+              </button>
+            </div>
+            <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:16px;">
+              <h4 style="font-size:0.88rem;color:#fff;margin-bottom:6px;display:flex;align-items:center;gap:7px;">
+                <i class="fa-solid fa-upload" style="color:#3b82f6;"></i> Restore Backup
+              </h4>
+              <p style="font-size:0.76rem;color:#64748b;margin-bottom:10px;">Upload a previously downloaded backup file.</p>
+              <input type="file" id="input-import-backup" accept=".json" style="font-size:0.78rem;color:#94a3b8;width:100%;">
+            </div>
+            <div style="background:rgba(239,68,68,0.04);border:1px solid rgba(239,68,68,0.2);border-radius:10px;padding:16px;">
+              <h4 style="font-size:0.88rem;color:#ef4444;margin-bottom:6px;display:flex;align-items:center;gap:7px;">
+                <i class="fa-solid fa-rotate-left"></i> Factory Reset
+              </h4>
+              <p style="font-size:0.76rem;color:#64748b;margin-bottom:12px;">Restore original 60 products catalog.</p>
+              <button class="btn-admin-secondary w-full" id="btn-reset-db" style="justify-content:center;color:#ef4444;border-color:rgba(239,68,68,0.3);">
+                Reset to Defaults
+              </button>
+            </div>
+          </div>
+        </div>
 
         <!-- ── Change Admin Password ─────────────────── -->
         <div class="admin-card" style="margin-top:8px;">
