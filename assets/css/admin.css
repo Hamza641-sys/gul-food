@@ -557,3 +557,181 @@ textarea.admin-input { resize: vertical; min-height: 64px; }
   color: #fff; border-color: transparent;
   box-shadow: 0 3px 10px rgba(200,16,46,0.35);
 }
+
+/* ==========================================================================
+   ADMIN FINAL OVERFLOW FIX
+   ========================================================================== */
+html, body.admin-body {
+  overflow-x: hidden !important;
+  max-width: 100vw;
+}
+
+*, *::before, *::after {
+  max-width: 100%;
+}
+
+/* Admin main wrap never overflows */
+.admin-main-wrap {
+  overflow-x: hidden;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Content body */
+.admin-content-body {
+  overflow-x: hidden;
+  min-width: 0;
+}
+
+/* All cards stay in bounds */
+.admin-card {
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Tables scroll horizontally inside their wrapper */
+.admin-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-table {
+  min-width: 480px;
+}
+
+/* Topbar elements shrink gracefully */
+.admin-topbar {
+  overflow: hidden;
+  flex-wrap: nowrap;
+}
+.page-title {
+  min-width: 0;
+  overflow: hidden;
+}
+.page-title h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Metric cards — number clamp */
+.metric-number {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Modals always fit screen */
+.modal-backdrop {
+  overflow-x: hidden;
+}
+.modal-dialog {
+  max-width: min(740px, calc(100vw - 20px));
+  overflow-x: hidden;
+}
+
+/* Login card — always fits */
+#admin-login-screen .login-card {
+  max-width: min(400px, calc(100vw - 32px));
+  overflow: hidden;
+}
+#admin-login-screen {
+  overflow-x: hidden;
+}
+
+/* Admin toast — in viewport */
+.admin-toast-container {
+  max-width: calc(100vw - 24px);
+  right: 12px;
+}
+.admin-toast {
+  max-width: calc(100vw - 48px);
+  word-break: break-word;
+}
+
+/* Sidebar always within viewport width */
+.admin-sidebar {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+/* Nav items — text truncate */
+.admin-nav-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* Firefox table fix */
+.admin-table-wrap {
+  scrollbar-width: thin;
+  scrollbar-color: #243047 transparent;
+}
+.admin-table-wrap::-webkit-scrollbar { height: 5px; }
+.admin-table-wrap::-webkit-scrollbar-track { background: transparent; }
+.admin-table-wrap::-webkit-scrollbar-thumb { background: #243047; border-radius: 9999px; }
+
+/* Charts — never overflow their container */
+.chart-canvas-wrap {
+  overflow: hidden;
+}
+.chart-canvas-wrap canvas {
+  max-width: 100% !important;
+}
+
+/* Firebase hero box — stack fully on small */
+@media (max-width: 480px) {
+  .firebase-hero-box {
+    flex-direction: column !important;
+  }
+  .firebase-hero-box > button {
+    width: 100% !important;
+    justify-content: center;
+  }
+}
+
+/* Settings grids — never overflow */
+.settings-grid-2,
+.settings-grid-3,
+.settings-grid-4 {
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Admin input fields — never wider than parent */
+.admin-input {
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Metric icon — never overflow in tiny cards */
+@media (max-width: 350px) {
+  .metric-icon-box { display: none; }
+  .metric-card { padding: 12px 10px; }
+  .metric-number { font-size: 1.1rem; }
+}
+
+/* Admin buttons — wrap nicely */
+.admin-card-header {
+  flex-wrap: wrap;
+}
+.btn-admin-primary,
+.btn-admin-secondary {
+  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Topbar right — wrap on tiny screens */
+@media (max-width: 360px) {
+  .topbar-right {
+    gap: 5px;
+  }
+  .admin-profile-pill {
+    padding: 4px 7px;
+  }
+  .admin-avatar {
+    width: 24px; height: 24px; font-size: 0.65rem;
+  }
+}
