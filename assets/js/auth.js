@@ -12,6 +12,10 @@ let _firebaseReady   = false;
 
 const AUTH_USER_KEY = 'gul_auth_user';
 
+// ── Expose openAuthModal IMMEDIATELY on module load (before Firebase init) ────
+window.openAuthModal  = openAuthModal;
+window.closeAuthModal = closeAuthModal;
+
 // ── INIT ──────────────────────────────────────────────────────────────────────
 export async function initAuth() {
   // Always set up UI first (regardless of Firebase config)
@@ -636,10 +640,6 @@ window.openProfileModal = function() {
   modal.classList.add('active');
   document.body.style.overflow = 'hidden';
 };
-
-// ── Expose openAuthModal globally ─────────────────────────────────────────────
-window.openAuthModal = openAuthModal;
-window.closeAuthModal = closeAuthModal;
 
 // ── Helper ────────────────────────────────────────────────────────────────────
 export function getLoggedInUser() {

@@ -70,11 +70,26 @@
 
         <!-- Account / Auth Button -->
         <div style="position:relative;">
-          <button class="action-btn" id="nav-auth-btn" title="Sign In / My Account">
+          <button class="action-btn" id="nav-auth-btn" title="Sign In / My Account"
+            onclick="if(window.openAuthModal){window.openAuthModal('login')}else{document.getElementById('account-dropdown').style.display=document.getElementById('account-dropdown').style.display==='block'?'none':'block'}">
             <i class="fa-solid fa-user"></i>
           </button>
           <!-- Account Dropdown -->
-          <div id="account-dropdown" style="display:none;position:absolute;top:calc(100% + 10px);right:0;width:240px;background:linear-gradient(145deg,#1a1a35,#141428);border:1px solid rgba(255,255,255,0.1);border-radius:14px;box-shadow:0 20px 48px rgba(0,0,0,0.5);z-index:500;overflow:hidden;"></div>
+          <div id="account-dropdown" style="display:none;position:absolute;top:calc(100% + 10px);right:0;width:240px;background:linear-gradient(145deg,#1a1a35,#141428);border:1px solid rgba(255,255,255,0.1);border-radius:14px;box-shadow:0 20px 48px rgba(0,0,0,0.5);z-index:500;overflow:hidden;">
+            <!-- Default content before auth loads -->
+            <div style="padding:16px;">
+              <div style="font-weight:800;color:#fff;margin-bottom:3px;">Welcome!</div>
+              <div style="font-size:0.8rem;color:#64748b;margin-bottom:14px;">Sign in to track orders & manage your account.</div>
+              <button onclick="document.getElementById('account-dropdown').style.display='none';if(window.openAuthModal)window.openAuthModal('login');"
+                style="width:100%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;font-weight:800;font-size:0.88rem;padding:11px;border-radius:9999px;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In
+              </button>
+              <button onclick="document.getElementById('account-dropdown').style.display='none';if(window.openAuthModal)window.openAuthModal('register');"
+                style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);color:#fff;font-weight:700;font-size:0.88rem;padding:11px;border-radius:9999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+                <i class="fa-solid fa-user-plus"></i> Create Account
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Cart Trigger Button -->
@@ -880,6 +895,17 @@
 
   <!-- Application Client Module -->
   <script type="module" src="assets/js/app.js"></script>
+
+  <!-- Close account dropdown on outside click -->
+  <script>
+    document.addEventListener('click', function(e) {
+      var dd  = document.getElementById('account-dropdown');
+      var btn = document.getElementById('nav-auth-btn');
+      if (dd && btn && !dd.contains(e.target) && !btn.contains(e.target)) {
+        dd.style.display = 'none';
+      }
+    });
+  </script>
 </body>
 </html>
 
