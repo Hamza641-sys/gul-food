@@ -906,297 +906,298 @@
   </div>
 
   <script>
-  // ══════════════════════════════
-  // ACCOUNT DROPDOWN SYSTEM
-  // ══════════════════════════════
-  function toggleAuthDropdown(e) {
-    if (e) e.stopPropagation();
-    var dd = document.getElementById('account-dropdown');
-    var isOpen = dd.style.display === 'block';
-    if (isOpen) {
-      dd.style.display = 'none';
+  /* ============================================================
+     GUL FOODS — AUTH SYSTEM (Bulletproof Version)
+     No inline onclick strings — all events via addEventListener
+     Dropdown close uses flag to prevent race condition
+  ============================================================ */
+
+  var _authDropdownOpen = false;
+
+  // ── NAV BUTTON CLICK ─────────────────────────────────────────
+  document.getElementById('nav-auth-btn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    if (_authDropdownOpen) {
+      _closeDD();
     } else {
-      renderDropdownContent();
-      dd.style.display = 'block';
-    }
-  }
-
-  function renderDropdownContent() {
-    var dd = document.getElementById('account-dropdown');
-    var user = null;
-    try { user = JSON.parse(localStorage.getItem('gul_auth_user') || 'null'); } catch(e) {}
-
-    if (user && user.email) {
-      dd.innerHTML =
-        '<div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">' +
-          '<div style="font-weight:800;color:#fff;font-size:0.95rem;">' + (user.name || 'Customer') + '</div>' +
-          '<div style="font-size:0.76rem;color:#64748b;margin-top:1px;">' + user.email + '</div>' +
-        '</div>' +
-        '<a href="javascript:void(0)" onclick="closeAuthDropdown();if(window.openOrderHistory)window.openOrderHistory();" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#cbd5e1;font-size:0.86rem;font-weight:600;text-decoration:none;">' +
-          '<i class="fa-solid fa-box" style="color:#f59e0b;"></i> My Orders' +
-        '</a>' +
-        '<a href="javascript:void(0)" onclick="closeAuthDropdown();if(window.openProfileModal)window.openProfileModal();" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#cbd5e1;font-size:0.86rem;font-weight:600;text-decoration:none;">' +
-          '<i class="fa-solid fa-user-gear" style="color:#3b82f6;"></i> My Profile' +
-        '</a>' +
-        '<a href="javascript:void(0)" onclick="closeAuthDropdown();doLogout();" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#ef4444;font-size:0.86rem;font-weight:600;text-decoration:none;border-top:1px solid rgba(255,255,255,0.06);">' +
-          '<i class="fa-solid fa-right-from-bracket"></i> Sign Out' +
-        '</a>';
-    } else {
-      dd.innerHTML =
-        '<div style="padding:16px;">' +
-          '<div style="font-weight:800;color:#fff;margin-bottom:3px;font-size:0.95rem;">Welcome!</div>' +
-          '<div style="font-size:0.8rem;color:#64748b;margin-bottom:14px;">Sign in to track orders & manage your account.</div>' +
-          '<button id="dd-signin-btn" style="width:100%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;font-weight:800;font-size:0.88rem;padding:12px;border-radius:9999px;cursor:pointer;border:none;margin-bottom:8px;font-family:inherit;">' +
-            '<i class="fa-solid fa-right-to-bracket"></i> Sign In' +
-          '</button>' +
-          '<button id="dd-register-btn" style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);color:#fff;font-weight:700;font-size:0.88rem;padding:12px;border-radius:9999px;cursor:pointer;font-family:inherit;">' +
-            '<i class="fa-solid fa-user-plus"></i> Create Account' +
-          '</button>' +
-        '</div>';
-
-      // Attach events AFTER innerHTML (avoids inline onclick scoping issues)
-      document.getElementById('dd-signin-btn').addEventListener('click', function() {
-        closeAuthDropdown();
-        openAuthModal('login');
-      });
-      document.getElementById('dd-register-btn').addEventListener('click', function() {
-        closeAuthDropdown();
-        openAuthModal('register');
-      });
-    }
-  }
-
-  // Expose globally so auth.js can call it after logout
-  window.renderDropdownContent = renderDropdownContent;
-
-  function closeAuthDropdown() {
-    var dd = document.getElementById('account-dropdown');
-    if (dd) dd.style.display = 'none';
-  }
-
-  // Logout handler — works with or without Firebase
-  function doLogout() {
-    localStorage.removeItem('gul_auth_user');
-    if (window.gulAuth && window.gulAuth.logout) {
-      window.gulAuth.logout();
-    }
-    // Update nav button back to user icon
-    var btn = document.getElementById('nav-auth-btn');
-    if (btn) {
-      btn.innerHTML = '<i class="fa-solid fa-user"></i>';
-      btn.style.background = '';
-    }
-    // Show logout toast
-    if (typeof window.showToast === 'function') {
-      window.showToast('Signed out successfully.', 'normal');
-    }
-    renderDropdownContent();
-    closeAuthDropdown();
-  }
-
-  // Close on outside click
-  document.addEventListener('click', function(e) {
-    var dd  = document.getElementById('account-dropdown');
-    var btn = document.getElementById('nav-auth-btn');
-    var wrap = document.getElementById('auth-btn-wrap');
-    if (dd && dd.style.display === 'block') {
-      if (!dd.contains(e.target) && !wrap.contains(e.target)) {
-        dd.style.display = 'none';
-      }
+      _renderDD();
+      document.getElementById('account-dropdown').style.display = 'block';
+      _authDropdownOpen = true;
     }
   });
 
-  // ══════════════════════════════
-  // AUTH MODAL
-  // ══════════════════════════════
+  // ── CLOSE ON OUTSIDE CLICK ───────────────────────────────────
+  document.addEventListener('click', function(e) {
+    if (!_authDropdownOpen) return;
+    var dd   = document.getElementById('account-dropdown');
+    var wrap = document.getElementById('auth-btn-wrap');
+    if (dd && wrap && !dd.contains(e.target) && !wrap.contains(e.target)) {
+      _closeDD();
+    }
+  });
+
+  function _closeDD() {
+    var dd = document.getElementById('account-dropdown');
+    if (dd) dd.style.display = 'none';
+    _authDropdownOpen = false;
+  }
+
+  // ── RENDER DROPDOWN CONTENT ──────────────────────────────────
+  function _renderDD() {
+    var dd   = document.getElementById('account-dropdown');
+    var user = null;
+    try { user = JSON.parse(localStorage.getItem('gul_auth_user') || 'null'); } catch(x) {}
+
+    if (user && user.email) {
+      // LOGGED IN
+      dd.innerHTML =
+        '<div style="padding:13px 15px;border-bottom:1px solid rgba(255,255,255,0.08);">' +
+          '<div style="font-weight:800;color:#fff;">' + (user.name || 'Customer') + '</div>' +
+          '<div style="font-size:0.74rem;color:#64748b;">' + user.email + '</div>' +
+        '</div>' +
+        '<div id="dd-orders" style="display:flex;align-items:center;gap:10px;padding:12px 15px;color:#cbd5e1;font-size:0.85rem;font-weight:600;cursor:pointer;">' +
+          '<i class="fa-solid fa-box" style="color:#f59e0b;width:16px;"></i> My Orders' +
+        '</div>' +
+        '<div id="dd-profile" style="display:flex;align-items:center;gap:10px;padding:12px 15px;color:#cbd5e1;font-size:0.85rem;font-weight:600;cursor:pointer;">' +
+          '<i class="fa-solid fa-user-gear" style="color:#3b82f6;width:16px;"></i> My Profile' +
+        '</div>' +
+        '<div id="dd-logout" style="display:flex;align-items:center;gap:10px;padding:12px 15px;color:#ef4444;font-size:0.85rem;font-weight:600;cursor:pointer;border-top:1px solid rgba(255,255,255,0.06);">' +
+          '<i class="fa-solid fa-right-from-bracket" style="width:16px;"></i> Sign Out' +
+        '</div>';
+
+      dd.querySelector('#dd-orders').addEventListener('click', function(e) {
+        e.stopPropagation(); _closeDD();
+        if (window.openOrderHistory) window.openOrderHistory();
+      });
+      dd.querySelector('#dd-profile').addEventListener('click', function(e) {
+        e.stopPropagation(); _closeDD();
+        if (window.openProfileModal) window.openProfileModal();
+      });
+      dd.querySelector('#dd-logout').addEventListener('click', function(e) {
+        e.stopPropagation(); _closeDD();
+        _doLogout();
+      });
+
+    } else {
+      // LOGGED OUT
+      dd.innerHTML =
+        '<div style="padding:16px;">' +
+          '<div style="font-weight:800;color:#fff;margin-bottom:3px;">Welcome!</div>' +
+          '<div style="font-size:0.78rem;color:#64748b;margin-bottom:13px;">Sign in to track orders & manage account.</div>' +
+          '<div id="dd-signin" style="width:100%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;font-weight:800;font-size:0.88rem;padding:11px;border-radius:9999px;cursor:pointer;text-align:center;margin-bottom:8px;">' +
+            '<i class="fa-solid fa-right-to-bracket"></i> Sign In' +
+          '</div>' +
+          '<div id="dd-register" style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);color:#fff;font-weight:700;font-size:0.88rem;padding:11px;border-radius:9999px;cursor:pointer;text-align:center;">' +
+            '<i class="fa-solid fa-user-plus"></i> Create Account' +
+          '</div>' +
+        '</div>';
+
+      dd.querySelector('#dd-signin').addEventListener('click', function(e) {
+        e.stopPropagation();
+        _closeDD();
+        setTimeout(function() { openAuthModal('login'); }, 50);
+      });
+      dd.querySelector('#dd-register').addEventListener('click', function(e) {
+        e.stopPropagation();
+        _closeDD();
+        setTimeout(function() { openAuthModal('register'); }, 50);
+      });
+    }
+  }
+
+  // Expose for auth.js to call after login/logout
+  window.renderDropdownContent = _renderDD;
+
+  // ── LOGOUT ───────────────────────────────────────────────────
+  function _doLogout() {
+    localStorage.removeItem('gul_auth_user');
+    if (window.gulAuth && window.gulAuth.logout) window.gulAuth.logout();
+    var btn = document.getElementById('nav-auth-btn');
+    if (btn) { btn.innerHTML = '<i class="fa-solid fa-user"></i>'; btn.style.background = ''; }
+    if (window.showToast) window.showToast('Signed out.', 'normal');
+  }
+
+  // ── OPEN AUTH MODAL ──────────────────────────────────────────
   function openAuthModal(tab) {
     tab = tab || 'login';
     var modal = document.getElementById('gul-auth-modal');
     var box   = modal.querySelector('div');
+    if (!modal || !box) return;
+
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
 
-    var firebaseWarning = '';
-    // Check if Firebase is configured
+    var fbReady = false;
     try {
-      var cfg = JSON.parse(localStorage.getItem('GUL_FOODS_FIREBASE_CONFIG') || '{}');
-      if (!cfg.apiKey || cfg.apiKey.includes('YOUR_API_KEY')) {
-        firebaseWarning = '<div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.3);border-radius:8px;padding:11px 13px;margin-bottom:14px;font-size:0.8rem;color:#fcd34d;display:flex;gap:8px;align-items:flex-start;">' +
-          '<i class="fa-solid fa-triangle-exclamation" style="margin-top:1px;flex-shrink:0;"></i>' +
-          '<div>Firebase not configured yet. Go to <strong>Admin Panel → Settings → Backup</strong> to connect Firebase for full login.</div></div>';
-      }
-    } catch(e) {}
+      var c = JSON.parse(localStorage.getItem('GUL_FOODS_FIREBASE_CONFIG') || '{}');
+      fbReady = !!(c.apiKey && !c.apiKey.includes('YOUR_API_KEY'));
+    } catch(x) {}
+
+    var warn = fbReady ? '' :
+      '<div style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:0.78rem;color:#fcd34d;line-height:1.5;">' +
+      '<i class="fa-solid fa-triangle-exclamation" style="margin-right:5px;"></i>Firebase not set up — login requires Firebase config in Admin Settings.</div>';
+
+    var loginD = tab === 'login' ? 'block' : 'none';
+    var regD   = tab === 'register' ? 'block' : 'none';
+    var loginBg = tab === 'login' ? 'linear-gradient(135deg,#e8192c,#ff6b35)' : 'transparent';
+    var loginCo = tab === 'login' ? '#fff' : '#64748b';
+    var regBg   = tab === 'register' ? 'linear-gradient(135deg,#e8192c,#ff6b35)' : 'transparent';
+    var regCo   = tab === 'register' ? '#fff' : '#64748b';
 
     box.innerHTML =
-      '<button onclick="closeAuthModal()" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.95rem;z-index:10;">' +
-        '<i class="fa-solid fa-xmark"></i>' +
-      '</button>' +
-      '<div style="padding:28px 26px;">' +
-        '<div style="text-align:center;margin-bottom:20px;">' +
-          '<div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#e8192c,#ff6b35);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 0 20px rgba(232,25,44,0.4);">' +
-            '<span style="font-family:Georgia,serif;font-weight:900;font-style:italic;color:#fff;font-size:1.3rem;">G</span>' +
-          '</div>' +
-          '<h2 style="font-family:Georgia,serif;font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:3px;">Gul Foods Account</h2>' +
-          '<p style="color:#64748b;font-size:0.8rem;">Shop, track orders & manage your profile</p>' +
+      '<button id="am-close" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.95rem;">' +
+        '<i class="fa-solid fa-xmark"></i></button>' +
+      '<div style="padding:26px 24px;">' +
+        '<div style="text-align:center;margin-bottom:18px;">' +
+          '<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#e8192c,#ff6b35);display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">' +
+            '<span style="font-family:Georgia,serif;font-weight:900;font-style:italic;color:#fff;font-size:1.25rem;">G</span></div>' +
+          '<h2 style="font-size:1.3rem;font-weight:800;color:#fff;margin-bottom:2px;">Gul Foods Account</h2>' +
+          '<p style="color:#64748b;font-size:0.78rem;">Shop, track orders & manage profile</p>' +
         '</div>' +
-
-        '<div style="display:flex;background:rgba(255,255,255,0.05);border-radius:10px;padding:3px;margin-bottom:18px;gap:3px;">' +
-          '<button id="auth-tab-login" onclick="switchTab(\'login\')" style="flex:1;padding:9px;border-radius:8px;font-weight:700;font-size:0.84rem;cursor:pointer;border:none;background:' + (tab==='login'?'linear-gradient(135deg,#e8192c,#ff6b35)':'transparent') + ';color:' + (tab==='login'?'#fff':'#64748b') + ';font-family:inherit;">Sign In</button>' +
-          '<button id="auth-tab-register" onclick="switchTab(\'register\')" style="flex:1;padding:9px;border-radius:8px;font-weight:700;font-size:0.84rem;cursor:pointer;border:none;background:' + (tab==='register'?'linear-gradient(135deg,#e8192c,#ff6b35)':'transparent') + ';color:' + (tab==='register'?'#fff':'#64748b') + ';font-family:inherit;">Register</button>' +
+        '<div style="display:flex;background:rgba(255,255,255,0.05);border-radius:9px;padding:3px;margin-bottom:16px;gap:3px;">' +
+          '<button id="am-tab-login" style="flex:1;padding:8px;border-radius:7px;font-weight:700;font-size:0.82rem;cursor:pointer;border:none;background:' + loginBg + ';color:' + loginCo + ';font-family:inherit;">Sign In</button>' +
+          '<button id="am-tab-reg"   style="flex:1;padding:8px;border-radius:7px;font-weight:700;font-size:0.82rem;cursor:pointer;border:none;background:' + regBg + ';color:' + regCo + ';font-family:inherit;">Register</button>' +
         '</div>' +
-
-        firebaseWarning +
-
-        '<div id="auth-msg" style="display:none;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:0.82rem;font-weight:600;"></div>' +
-
-        '<div id="auth-login-form" style="display:' + (tab==='login'?'block':'none') + ';">' +
-          '<div style="margin-bottom:12px;">' +
-            '<label style="display:block;font-size:0.76rem;font-weight:600;color:#94a3b8;margin-bottom:4px;">Email Address</label>' +
-            '<input type="email" id="auth-email" placeholder="your@email.com" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.12);border-radius:9px;padding:11px 13px;color:#fff;font-size:0.88rem;outline:none;box-sizing:border-box;font-family:inherit;">' +
+        warn +
+        '<div id="am-msg" style="display:none;border-radius:7px;padding:9px 11px;margin-bottom:11px;font-size:0.8rem;font-weight:600;"></div>' +
+        // LOGIN FORM
+        '<div id="am-login" style="display:' + loginD + ';">' +
+          '<div style="margin-bottom:11px;">' +
+            '<label style="display:block;font-size:0.74rem;font-weight:600;color:#94a3b8;margin-bottom:4px;">Email</label>' +
+            '<input id="am-email" type="email" placeholder="your@email.com" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;color:#fff;font-size:0.86rem;outline:none;box-sizing:border-box;font-family:inherit;">' +
           '</div>' +
-          '<div style="margin-bottom:6px;">' +
-            '<label style="display:block;font-size:0.76rem;font-weight:600;color:#94a3b8;margin-bottom:4px;">Password</label>' +
-            '<input type="password" id="auth-password" placeholder="••••••••" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.12);border-radius:9px;padding:11px 13px;color:#fff;font-size:0.88rem;outline:none;box-sizing:border-box;font-family:inherit;">' +
+          '<div style="margin-bottom:5px;">' +
+            '<label style="display:block;font-size:0.74rem;font-weight:600;color:#94a3b8;margin-bottom:4px;">Password</label>' +
+            '<input id="am-pwd" type="password" placeholder="••••••••" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;color:#fff;font-size:0.86rem;outline:none;box-sizing:border-box;font-family:inherit;">' +
           '</div>' +
-          '<div style="text-align:right;margin-bottom:14px;"><a href="javascript:void(0)" onclick="handleForgotPwd()" style="font-size:0.74rem;color:#64748b;">Forgot password?</a></div>' +
-          '<button onclick="handleLogin()" style="width:100%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;font-weight:800;font-size:0.9rem;padding:13px;border-radius:9999px;border:none;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(232,25,44,0.4);">' +
-            '<i class="fa-solid fa-right-to-bracket"></i> Sign In' +
-          '</button>' +
+          '<div style="text-align:right;margin-bottom:13px;"><span id="am-forgot" style="font-size:0.72rem;color:#64748b;cursor:pointer;">Forgot password?</span></div>' +
+          '<button id="am-login-btn" style="width:100%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;font-weight:800;font-size:0.88rem;padding:12px;border-radius:9999px;border:none;cursor:pointer;font-family:inherit;">' +
+            '<i class="fa-solid fa-right-to-bracket"></i> Sign In</button>' +
         '</div>' +
-
-        '<div id="auth-register-form" style="display:' + (tab==='register'?'block':'none') + ';">' +
-          '<div style="margin-bottom:12px;">' +
-            '<label style="display:block;font-size:0.76rem;font-weight:600;color:#94a3b8;margin-bottom:4px;">Full Name</label>' +
-            '<input type="text" id="auth-reg-name" placeholder="Muhammad Ali" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.12);border-radius:9px;padding:11px 13px;color:#fff;font-size:0.88rem;outline:none;box-sizing:border-box;font-family:inherit;">' +
+        // REGISTER FORM
+        '<div id="am-reg" style="display:' + regD + ';">' +
+          '<div style="margin-bottom:11px;">' +
+            '<label style="display:block;font-size:0.74rem;font-weight:600;color:#94a3b8;margin-bottom:4px;">Full Name</label>' +
+            '<input id="am-name" type="text" placeholder="Muhammad Ali" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;color:#fff;font-size:0.86rem;outline:none;box-sizing:border-box;font-family:inherit;">' +
           '</div>' +
-          '<div style="margin-bottom:12px;">' +
-            '<label style="display:block;font-size:0.76rem;font-weight:600;color:#94a3b8;margin-bottom:4px;">Email Address</label>' +
-            '<input type="email" id="auth-reg-email" placeholder="your@email.com" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.12);border-radius:9px;padding:11px 13px;color:#fff;font-size:0.88rem;outline:none;box-sizing:border-box;font-family:inherit;">' +
+          '<div style="margin-bottom:11px;">' +
+            '<label style="display:block;font-size:0.74rem;font-weight:600;color:#94a3b8;margin-bottom:4px;">Email</label>' +
+            '<input id="am-reg-email" type="email" placeholder="your@email.com" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;color:#fff;font-size:0.86rem;outline:none;box-sizing:border-box;font-family:inherit;">' +
           '</div>' +
-          '<div style="margin-bottom:14px;">' +
-            '<label style="display:block;font-size:0.76rem;font-weight:600;color:#94a3b8;margin-bottom:4px;">Password (min 6 chars)</label>' +
-            '<input type="password" id="auth-reg-pwd" placeholder="••••••••" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.12);border-radius:9px;padding:11px 13px;color:#fff;font-size:0.88rem;outline:none;box-sizing:border-box;font-family:inherit;">' +
+          '<div style="margin-bottom:13px;">' +
+            '<label style="display:block;font-size:0.74rem;font-weight:600;color:#94a3b8;margin-bottom:4px;">Password (min 6 chars)</label>' +
+            '<input id="am-reg-pwd" type="password" placeholder="••••••••" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;color:#fff;font-size:0.86rem;outline:none;box-sizing:border-box;font-family:inherit;">' +
           '</div>' +
-          '<button onclick="handleRegister()" style="width:100%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;font-weight:800;font-size:0.9rem;padding:13px;border-radius:9999px;border:none;cursor:pointer;font-family:inherit;box-shadow:0 4px 16px rgba(232,25,44,0.4);">' +
-            '<i class="fa-solid fa-user-plus"></i> Create My Account' +
-          '</button>' +
+          '<button id="am-reg-btn" style="width:100%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;font-weight:800;font-size:0.88rem;padding:12px;border-radius:9999px;border:none;cursor:pointer;font-family:inherit;">' +
+            '<i class="fa-solid fa-user-plus"></i> Create My Account</button>' +
         '</div>' +
-
-        '<div style="display:flex;align-items:center;gap:10px;margin:16px 0;">' +
+        // DIVIDER + GOOGLE
+        '<div style="display:flex;align-items:center;gap:8px;margin:14px 0;">' +
           '<div style="flex:1;height:1px;background:rgba(255,255,255,0.08);"></div>' +
-          '<span style="color:#334155;font-size:0.72rem;font-weight:600;">OR</span>' +
+          '<span style="color:#334155;font-size:0.7rem;font-weight:600;">OR</span>' +
           '<div style="flex:1;height:1px;background:rgba(255,255,255,0.08);"></div>' +
         '</div>' +
-
-        '<button onclick="handleGoogleLogin()" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.12);border-radius:9px;padding:12px;color:#fff;font-weight:700;font-size:0.88rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:inherit;">' +
-          '<svg width="18" height="18" viewBox="0 0 48 48" style="flex-shrink:0;">' +
-            '<path fill="#FFC107" d="M43.6 20H24v8h11.3C33.6 33.1 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3L37 10c-3.4-3.1-7.9-5-13-5C13.5 5 5 13.5 5 24s8.5 19 19 19c11 0 18.7-7.7 18.7-18.7 0-1.2-.1-2.2-.1-3.3z"/>' +
-            '<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3L37 10c-3.4-3.1-7.9-5-13-5-7.2 0-13.4 4-16.7 9.7z"/>' +
-            '<path fill="#4CAF50" d="M24 43c5 0 9.5-1.8 12.9-4.8l-6-4.6C29.1 35.5 26.6 36 24 36c-5.3 0-9.6-2.9-11.3-7L6 33.3C9.3 39 16.1 43 24 43z"/>' +
-            '<path fill="#1976D2" d="M43.6 20H24v8h11.3c-.9 2.4-2.6 4.4-4.9 5.8l6 4.6C40.9 35.1 44 30 44 24c0-1.3-.1-2.7-.4-4z"/>' +
-          '</svg>' +
+        '<button id="am-google" style="width:100%;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:11px;color:#fff;font-weight:700;font-size:0.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;font-family:inherit;">' +
+          '<svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20H24v8h11.3C33.6 33.1 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3L37 10c-3.4-3.1-7.9-5-13-5C13.5 5 5 13.5 5 24s8.5 19 19 19c11 0 18.7-7.7 18.7-18.7 0-1.2-.1-2.2-.1-3.3z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3L37 10c-3.4-3.1-7.9-5-13-5-7.2 0-13.4 4-16.7 9.7z"/><path fill="#4CAF50" d="M24 43c5 0 9.5-1.8 12.9-4.8l-6-4.6C29.1 35.5 26.6 36 24 36c-5.3 0-9.6-2.9-11.3-7L6 33.3C9.3 39 16.1 43 24 43z"/><path fill="#1976D2" d="M43.6 20H24v8h11.3c-.9 2.4-2.6 4.4-4.9 5.8l6 4.6C40.9 35.1 44 30 44 24c0-1.3-.1-2.7-.4-4z"/></svg>' +
           'Continue with Google' +
         '</button>' +
       '</div>';
 
-    // Click backdrop to close
-    modal.onclick = function(e) { if(e.target === modal) closeAuthModal(); };
+    // ── Attach all modal events ──────────────────────────────
+    var on = 'linear-gradient(135deg,#e8192c,#ff6b35)', off = 'transparent';
+
+    box.querySelector('#am-close').addEventListener('click', closeAuthModal);
+
+    box.querySelector('#am-tab-login').addEventListener('click', function() {
+      box.querySelector('#am-login').style.display = 'block';
+      box.querySelector('#am-reg').style.display   = 'none';
+      this.style.background = on; this.style.color = '#fff';
+      box.querySelector('#am-tab-reg').style.background = off;
+      box.querySelector('#am-tab-reg').style.color = '#64748b';
+      var m = box.querySelector('#am-msg'); if(m) m.style.display='none';
+    });
+
+    box.querySelector('#am-tab-reg').addEventListener('click', function() {
+      box.querySelector('#am-login').style.display = 'none';
+      box.querySelector('#am-reg').style.display   = 'block';
+      this.style.background = on; this.style.color = '#fff';
+      box.querySelector('#am-tab-login').style.background = off;
+      box.querySelector('#am-tab-login').style.color = '#64748b';
+      var m = box.querySelector('#am-msg'); if(m) m.style.display='none';
+    });
+
+    box.querySelector('#am-login-btn').addEventListener('click', function() {
+      var email = box.querySelector('#am-email').value.trim();
+      var pwd   = box.querySelector('#am-pwd').value;
+      if (!email || !pwd) { _showMsg('Please enter email and password.', false); return; }
+      if (window.gulAuth) {
+        window.gulAuth.loginWithEmail(email, pwd).then(function(r) {
+          if (r && !r.success && r.error) _showMsg(r.error, false);
+        });
+      } else { _showMsg('Firebase not configured. Set up Firebase in Admin Settings.', false); }
+    });
+
+    box.querySelector('#am-reg-btn').addEventListener('click', function() {
+      var name  = box.querySelector('#am-name').value.trim();
+      var email = box.querySelector('#am-reg-email').value.trim();
+      var pwd   = box.querySelector('#am-reg-pwd').value;
+      if (!name)  { _showMsg('Please enter your full name.', false); return; }
+      if (!email) { _showMsg('Please enter your email.', false); return; }
+      if (!pwd || pwd.length < 6) { _showMsg('Password must be at least 6 characters.', false); return; }
+      if (window.gulAuth) {
+        window.gulAuth.registerWithEmail(name, email, pwd).then(function(r) {
+          if (r && !r.success && r.error) _showMsg(r.error, false);
+        });
+      } else { _showMsg('Firebase not configured. Set up Firebase in Admin Settings.', false); }
+    });
+
+    box.querySelector('#am-google').addEventListener('click', function() {
+      if (window.gulAuth) {
+        window.gulAuth.loginWithGoogle().then(function(r) {
+          if (r && !r.success && r.error) _showMsg(r.error, false);
+        });
+      } else { _showMsg('Firebase not configured.', false); }
+    });
+
+    box.querySelector('#am-forgot').addEventListener('click', function() {
+      var email = box.querySelector('#am-email').value.trim();
+      if (!email) { _showMsg('Enter your email above first.', false); return; }
+      if (window.gulAuth) {
+        window.gulAuth.resetPassword(email).then(function(r) {
+          if (r && r.success) _showMsg('Reset email sent! Check your inbox.', true);
+          else if (r && r.error) _showMsg(r.error, false);
+        });
+      } else { _showMsg('Firebase not configured.', false); }
+    });
+
+    function _showMsg(msg, ok) {
+      var el = box.querySelector('#am-msg');
+      if (!el) return;
+      el.style.display = 'block';
+      el.style.background = ok ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)';
+      el.style.border = '1px solid ' + (ok ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)');
+      el.style.color  = ok ? '#6ee7b7' : '#fca5a5';
+      el.textContent  = msg;
+    }
+
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closeAuthModal();
+    }, { once: true });
   }
 
   function closeAuthModal() {
-    var modal = document.getElementById('gul-auth-modal');
-    if (modal) { modal.style.display = 'none'; document.body.style.overflow = ''; }
+    var m = document.getElementById('gul-auth-modal');
+    if (m) { m.style.display = 'none'; document.body.style.overflow = ''; }
   }
 
-  function switchTab(tab) {
-    var loginForm = document.getElementById('auth-login-form');
-    var regForm   = document.getElementById('auth-register-form');
-    var loginTab  = document.getElementById('auth-tab-login');
-    var regTab    = document.getElementById('auth-tab-register');
-    var msg       = document.getElementById('auth-msg');
-    if (msg) msg.style.display = 'none';
-    var on = 'linear-gradient(135deg,#e8192c,#ff6b35)'; var off = 'transparent';
-    if (tab === 'login') {
-      if(loginForm) loginForm.style.display = 'block';
-      if(regForm)   regForm.style.display   = 'none';
-      if(loginTab)  { loginTab.style.background = on;  loginTab.style.color = '#fff'; }
-      if(regTab)    { regTab.style.background   = off; regTab.style.color   = '#64748b'; }
-    } else {
-      if(loginForm) loginForm.style.display = 'none';
-      if(regForm)   regForm.style.display   = 'block';
-      if(loginTab)  { loginTab.style.background = off; loginTab.style.color = '#64748b'; }
-      if(regTab)    { regTab.style.background   = on;  regTab.style.color   = '#fff'; }
-    }
-  }
-
-  function showAuthMsg(msg, success) {
-    var el = document.getElementById('auth-msg');
-    if (!el) return;
-    el.style.display = 'block';
-    el.style.background = success ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)';
-    el.style.border = '1px solid ' + (success ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)');
-    el.style.color = success ? '#6ee7b7' : '#fca5a5';
-    el.textContent = msg;
-  }
-
-  function handleLogin() {
-    var email = document.getElementById('auth-email')?.value.trim();
-    var pwd   = document.getElementById('auth-password')?.value;
-    if (!email || !pwd) { showAuthMsg('Please enter email and password.', false); return; }
-    if (window.gulAuth) {
-      window.gulAuth.loginWithEmail(email, pwd).then(function(r) {
-        if (!r.success && r.error) showAuthMsg(r.error, false);
-      });
-    } else {
-      showAuthMsg('Firebase not configured. Please set up Firebase in Admin Panel → Settings.', false);
-    }
-  }
-
-  function handleRegister() {
-    var name  = document.getElementById('auth-reg-name')?.value.trim();
-    var email = document.getElementById('auth-reg-email')?.value.trim();
-    var pwd   = document.getElementById('auth-reg-pwd')?.value;
-    if (!name)         { showAuthMsg('Please enter your full name.', false); return; }
-    if (!email)        { showAuthMsg('Please enter your email.', false); return; }
-    if (!pwd || pwd.length < 6) { showAuthMsg('Password must be at least 6 characters.', false); return; }
-    if (window.gulAuth) {
-      window.gulAuth.registerWithEmail(name, email, pwd).then(function(r) {
-        if (!r.success && r.error) showAuthMsg(r.error, false);
-      });
-    } else {
-      showAuthMsg('Firebase not configured. Please set up Firebase in Admin Panel → Settings.', false);
-    }
-  }
-
-  function handleGoogleLogin() {
-    if (window.gulAuth) {
-      window.gulAuth.loginWithGoogle().then(function(r) {
-        if (!r.success && r.error) showAuthMsg(r.error, false);
-      });
-    } else {
-      showAuthMsg('Firebase not configured. Please set up Firebase in Admin Panel → Settings.', false);
-    }
-  }
-
-  function handleForgotPwd() {
-    var email = document.getElementById('auth-email')?.value.trim();
-    if (!email) { showAuthMsg('Enter your email address first.', false); return; }
-    if (window.gulAuth) {
-      window.gulAuth.resetPassword(email).then(function(r) {
-        if (r.success) showAuthMsg('Reset email sent! Check your inbox.', true);
-        else showAuthMsg(r.error, false);
-      });
-    } else {
-      showAuthMsg('Firebase not configured.', false);
-    }
-  }
-
-  // Make openAuthModal globally available immediately
+  // ── GLOBALS ──────────────────────────────────────────────────
   window.openAuthModal  = openAuthModal;
   window.closeAuthModal = closeAuthModal;
   </script>
+
 
   <!-- Application Client Module -->
   <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>
+
