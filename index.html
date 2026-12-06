@@ -927,19 +927,18 @@
     try { user = JSON.parse(localStorage.getItem('gul_auth_user') || 'null'); } catch(e) {}
 
     if (user && user.email) {
-      var initial = (user.name || user.email || 'U')[0].toUpperCase();
       dd.innerHTML =
         '<div style="padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">' +
           '<div style="font-weight:800;color:#fff;font-size:0.95rem;">' + (user.name || 'Customer') + '</div>' +
           '<div style="font-size:0.76rem;color:#64748b;margin-top:1px;">' + user.email + '</div>' +
         '</div>' +
-        '<a href="javascript:void(0)" onclick="closeAuthDropdown();openOrderHistory();" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#cbd5e1;font-size:0.86rem;font-weight:600;text-decoration:none;">' +
+        '<a href="javascript:void(0)" onclick="closeAuthDropdown();if(window.openOrderHistory)window.openOrderHistory();" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#cbd5e1;font-size:0.86rem;font-weight:600;text-decoration:none;">' +
           '<i class="fa-solid fa-box" style="color:#f59e0b;"></i> My Orders' +
         '</a>' +
-        '<a href="javascript:void(0)" onclick="closeAuthDropdown();openProfileModal();" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#cbd5e1;font-size:0.86rem;font-weight:600;text-decoration:none;">' +
+        '<a href="javascript:void(0)" onclick="closeAuthDropdown();if(window.openProfileModal)window.openProfileModal();" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#cbd5e1;font-size:0.86rem;font-weight:600;text-decoration:none;">' +
           '<i class="fa-solid fa-user-gear" style="color:#3b82f6;"></i> My Profile' +
         '</a>' +
-        '<a href="javascript:void(0)" onclick="closeAuthDropdown();if(window.gulAuth)window.gulAuth.logout();" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#ef4444;font-size:0.86rem;font-weight:600;text-decoration:none;border-top:1px solid rgba(255,255,255,0.06);">' +
+        '<a href="javascript:void(0)" onclick="closeAuthDropdown();doLogout();" style="display:flex;align-items:center;gap:10px;padding:12px 16px;color:#ef4444;font-size:0.86rem;font-weight:600;text-decoration:none;border-top:1px solid rgba(255,255,255,0.06);">' +
           '<i class="fa-solid fa-right-from-bracket"></i> Sign Out' +
         '</a>';
     } else {
@@ -947,19 +946,52 @@
         '<div style="padding:16px;">' +
           '<div style="font-weight:800;color:#fff;margin-bottom:3px;font-size:0.95rem;">Welcome!</div>' +
           '<div style="font-size:0.8rem;color:#64748b;margin-bottom:14px;">Sign in to track orders & manage your account.</div>' +
-          '<button onclick="closeAuthDropdown();openAuthModal(\'login\')" style="width:100%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;font-weight:800;font-size:0.88rem;padding:12px;border-radius:9999px;cursor:pointer;border:none;margin-bottom:8px;font-family:inherit;">' +
+          '<button id="dd-signin-btn" style="width:100%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;font-weight:800;font-size:0.88rem;padding:12px;border-radius:9999px;cursor:pointer;border:none;margin-bottom:8px;font-family:inherit;">' +
             '<i class="fa-solid fa-right-to-bracket"></i> Sign In' +
           '</button>' +
-          '<button onclick="closeAuthDropdown();openAuthModal(\'register\')" style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);color:#fff;font-weight:700;font-size:0.88rem;padding:12px;border-radius:9999px;cursor:pointer;font-family:inherit;">' +
+          '<button id="dd-register-btn" style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);color:#fff;font-weight:700;font-size:0.88rem;padding:12px;border-radius:9999px;cursor:pointer;font-family:inherit;">' +
             '<i class="fa-solid fa-user-plus"></i> Create Account' +
           '</button>' +
         '</div>';
+
+      // Attach events AFTER innerHTML (avoids inline onclick scoping issues)
+      document.getElementById('dd-signin-btn').addEventListener('click', function() {
+        closeAuthDropdown();
+        openAuthModal('login');
+      });
+      document.getElementById('dd-register-btn').addEventListener('click', function() {
+        closeAuthDropdown();
+        openAuthModal('register');
+      });
     }
   }
+
+  // Expose globally so auth.js can call it after logout
+  window.renderDropdownContent = renderDropdownContent;
 
   function closeAuthDropdown() {
     var dd = document.getElementById('account-dropdown');
     if (dd) dd.style.display = 'none';
+  }
+
+  // Logout handler — works with or without Firebase
+  function doLogout() {
+    localStorage.removeItem('gul_auth_user');
+    if (window.gulAuth && window.gulAuth.logout) {
+      window.gulAuth.logout();
+    }
+    // Update nav button back to user icon
+    var btn = document.getElementById('nav-auth-btn');
+    if (btn) {
+      btn.innerHTML = '<i class="fa-solid fa-user"></i>';
+      btn.style.background = '';
+    }
+    // Show logout toast
+    if (typeof window.showToast === 'function') {
+      window.showToast('Signed out successfully.', 'normal');
+    }
+    renderDropdownContent();
+    closeAuthDropdown();
   }
 
   // Close on outside click

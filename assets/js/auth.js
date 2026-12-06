@@ -464,9 +464,16 @@ async function _loginGoogle(signInFn) {
 
 async function _logout(signOutFn) {
   try {
-    await signOutFn(_firebaseAuth);
-    _toast('Signed out successfully.', 'normal');
+    if (_firebaseAuth) await signOutFn(_firebaseAuth);
   } catch (err) {}
+  // Always clear local user data
+  localStorage.removeItem('gul_auth_user');
+  _updateUILoggedOut();
+  // Re-render dropdown if open
+  if (typeof window.renderDropdownContent === 'function') {
+    window.renderDropdownContent();
+  }
+  _toast('Signed out successfully.', 'normal');
 }
 
 async function _resetPassword(email, resetFn) {
