@@ -542,3 +542,18 @@ textarea.admin-input { resize: vertical; min-height: 64px; }
 /* ── Misc utilities ─────────────────────────────────────────────────────── */
 .w-full { width: 100%; }
 .text-muted { color: var(--muted); font-size: 0.8rem; }
+
+/* ── Sales Report Period Buttons ────────────────────────────────────────── */
+.report-period-btn {
+  padding: 7px 14px; border-radius: 9999px;
+  font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.05);
+  color: var(--muted); transition: all 0.18s; font-family: var(--font);
+  white-space: nowrap;
+}
+.report-period-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.report-period-btn.active {
+  background: linear-gradient(135deg,#c8102e,#9e0c24);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 3px 10px rgba(200,16,46,0.35);
+}

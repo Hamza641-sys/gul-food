@@ -47,6 +47,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initMobileAdminNav();
   initActivityLog();
   initNotifications();
+  initSalesReports();
+  initDistributorsManagement();
   renderAnalyticsCharts();
 });
 
@@ -116,10 +118,11 @@ function initAdminNavigation() {
 function updateAdminBadges() {
   const metrics = dbService.getDashboardMetrics();
   const els = {
-    'nav-badge-products': metrics.totalProducts,
-    'nav-badge-orders': metrics.totalOrders,
-    'nav-badge-inquiries': metrics.totalInquiries,
-    'nav-badge-customers': (dbService.getCustomers ? dbService.getCustomers().length : 0),
+    'nav-badge-products':    metrics.totalProducts,
+    'nav-badge-orders':      metrics.totalOrders,
+    'nav-badge-inquiries':   metrics.totalInquiries,
+    'nav-badge-customers':   (dbService.getCustomers ? dbService.getCustomers().length : 0),
+    'nav-badge-distributors': getDistributors().length,
   };
   Object.entries(els).forEach(([id, val]) => {
     const el = document.getElementById(id);
@@ -1497,3 +1500,413 @@ window.bulkDeleteProducts = function() {
 window.toggleSelectAllProducts = function(masterCb) {
   document.querySelectorAll('.prod-bulk-check').forEach(cb => { cb.checked = masterCb.checked; });
 };
+
+/* ============================================================
+   SALES REPORTS SYSTEM
+   ============================================================ */
+let currentReportPeriod = 'today';
+let reportChartInstance  = null;
+
+function initSalesReports() {
+  window.setReportPeriod = function(period, btn) {
+    currentReportPeriod = period;
+    document.querySelectorAll('.report-period-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const customEl = document.getElementById('report-custom-range');
+    if (customEl) customEl.style.display = period === 'custom' ? 'flex' : 'none';
+    if (period !== 'custom') renderSalesReport();
+  };
+
+  window.applyCustomRange = function() {
+    renderSalesReport();
+  };
+
+  window.exportReportCSV = function() {
+    const orders = getFilteredReportOrders();
+    if (!orders.length) { adminNotify('No orders to export.', 'warning'); return; }
+    const headers = ['Order ID','Date','Customer','Phone','City','Items','Subtotal','Shipping','Discount','Total','Payment','Status'];
+    const rows = orders.map(o => [
+      o.id, new Date(o.date).toLocaleDateString('en-GB'),
+      `"${o.customerName}"`, o.phone, o.city,
+      `"${o.items.map(i=>`${i.quantity}x ${i.name}`).join('; ')}"`,
+      o.subtotal, o.shippingFee, o.discount||0, o.total, o.paymentMethod, o.status
+    ]);
+    const csv = [headers.join(','), ...rows.map(r=>r.join(','))].join('\n');
+    const blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = `gul-sales-report-${currentReportPeriod}-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+    adminNotify('Sales report exported!', 'success');
+  };
+
+  window.printReport = function() {
+    window.print();
+  };
+
+  renderSalesReport();
+  dbService.subscribe('orders_changed', () => renderSalesReport());
+}
+
+function getDateRange(period) {
+  const now   = new Date();
+  const start = new Date();
+
+  if (period === 'today') {
+    start.setHours(0,0,0,0);
+  } else if (period === 'week') {
+    const day = now.getDay();
+    start.setDate(now.getDate() - (day === 0 ? 6 : day - 1));
+    start.setHours(0,0,0,0);
+  } else if (period === 'month') {
+    start.setDate(1); start.setHours(0,0,0,0);
+  } else if (period === 'year') {
+    start.setMonth(0,1); start.setHours(0,0,0,0);
+  } else if (period === 'custom') {
+    const fromVal = document.getElementById('report-date-from')?.value;
+    const toVal   = document.getElementById('report-date-to')?.value;
+    return {
+      start: fromVal ? new Date(fromVal + 'T00:00:00') : new Date(0),
+      end:   toVal   ? new Date(toVal   + 'T23:59:59') : new Date()
+    };
+  } else {
+    start.setTime(0);
+  }
+  return { start, end: now };
+}
+
+function getFilteredReportOrders() {
+  const { start, end } = getDateRange(currentReportPeriod);
+  return dbService.getOrders().filter(o => {
+    const d = new Date(o.date);
+    return d >= start && d <= end && o.status !== 'Cancelled';
+  });
+}
+
+function renderSalesReport() {
+  const pane = document.getElementById('tab-pane-reports');
+  if (!pane || !pane.classList.contains('active')) return;
+
+  const orders = getFilteredReportOrders();
+  const { start, end } = getDateRange(currentReportPeriod);
+
+  // KPIs
+  const totalRev   = orders.reduce((s,o) => s+(o.total||0), 0);
+  const totalUnits = orders.reduce((s,o) => s+o.items.reduce((u,i)=>u+(i.quantity||1),0), 0);
+  const avgOrder   = orders.length ? Math.round(totalRev / orders.length) : 0;
+
+  const setEl = (id,v) => { const e=document.getElementById(id); if(e) e.innerText=v; };
+  setEl('rep-revenue',  `Rs. ${totalRev.toLocaleString()}`);
+  setEl('rep-orders',   orders.length);
+  setEl('rep-avg',      `Rs. ${avgOrder.toLocaleString()}`);
+  setEl('rep-units',    totalUnits.toLocaleString());
+
+  const periodLabels = { today:'Today', week:'This Week', month:'This Month', year:'This Year', custom:'Custom Range' };
+  setEl('rep-period-label', `Showing ${orders.length} orders — ${periodLabels[currentReportPeriod] || 'Period'}`);
+
+  // Payment method breakdown
+  const payMap = {};
+  orders.forEach(o => { payMap[o.paymentMethod] = (payMap[o.paymentMethod]||0) + (o.total||0); });
+  const breakdown = document.getElementById('report-payment-breakdown');
+  if (breakdown) {
+    const payColors = { 'Cash on Delivery':'#f59e0b','JazzCash / EasyPaisa':'#10b981','Credit / Debit Card':'#3b82f6' };
+    breakdown.innerHTML = Object.entries(payMap).map(([method, rev]) => `
+      <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;">
+        <div style="font-size:0.72rem;color:#64748b;font-weight:600;margin-bottom:4px;text-transform:uppercase;">${method}</div>
+        <div style="font-size:1.1rem;font-weight:800;color:${payColors[method]||'#fff'};">Rs. ${rev.toLocaleString()}</div>
+        <div style="font-size:0.72rem;color:#475569;margin-top:2px;">${orders.filter(o=>o.paymentMethod===method).length} orders</div>
+      </div>
+    `).join('');
+  }
+
+  // Top products
+  const prodMap = {};
+  orders.forEach(o => o.items.forEach(i => {
+    if (!prodMap[i.id]) prodMap[i.id] = { name:i.name, qty:0, rev:0 };
+    prodMap[i.id].qty += i.quantity;
+    prodMap[i.id].rev += i.price * i.quantity;
+  }));
+  const topProds = Object.values(prodMap).sort((a,b)=>b.rev-a.rev).slice(0,5);
+  const maxRev   = topProds[0]?.rev || 1;
+  const topEl    = document.getElementById('report-top-products');
+  if (topEl) {
+    topEl.innerHTML = topProds.length === 0
+      ? `<div style="text-align:center;padding:20px;color:#64748b;font-size:0.84rem;">No sales in this period.</div>`
+      : topProds.map((p,i) => `
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:0.8rem;color:#fff;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%;">
+              <span style="color:#f59e0b;margin-right:5px;">#${i+1}</span>${p.name}
+            </span>
+            <span style="font-size:0.8rem;font-weight:800;color:#10b981;flex-shrink:0;">Rs.${p.rev.toLocaleString()}</span>
+          </div>
+          <div style="height:5px;background:rgba(255,255,255,0.07);border-radius:9999px;">
+            <div style="height:100%;width:${Math.round((p.rev/maxRev)*100)}%;background:linear-gradient(90deg,#c8102e,#ff6b35,#f59e0b);border-radius:9999px;"></div>
+          </div>
+          <div style="font-size:0.68rem;color:#475569;margin-top:2px;">${p.qty} units sold</div>
+        </div>
+      `).join('');
+  }
+
+  // Revenue trend chart
+  renderReportChart(orders, start, end);
+
+  // Orders table
+  const tbody = document.getElementById('report-orders-tbody');
+  if (tbody) {
+    if (!orders.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:30px;color:#64748b;">No orders found for this period.</td></tr>`;
+    } else {
+      tbody.innerHTML = orders.map(o => `
+        <tr>
+          <td><strong style="color:#ff4d6d;font-family:monospace;font-size:0.82rem;">${o.id}</strong></td>
+          <td style="font-size:0.78rem;color:#94a3b8;white-space:nowrap;">${new Date(o.date).toLocaleDateString('en-GB')}</td>
+          <td>
+            <div style="font-weight:700;color:#fff;font-size:0.82rem;">${o.customerName}</div>
+            <div style="font-size:0.72rem;color:#64748b;">${o.city}</div>
+          </td>
+          <td style="font-size:0.8rem;">${o.items.length} items</td>
+          <td style="font-size:0.76rem;color:#94a3b8;white-space:nowrap;">${o.paymentMethod}</td>
+          <td><strong style="color:#10b981;">Rs.${o.total.toLocaleString()}</strong></td>
+          <td><span class="badge-status ${getStatusClass(o.status)}">${o.status}</span></td>
+        </tr>
+      `).join('');
+    }
+  }
+}
+
+async function renderReportChart(orders, start, end) {
+  const ctx = document.getElementById('report-revenue-chart');
+  if (!ctx) return;
+
+  if (!window.Chart) {
+    try {
+      await new Promise((res,rej) => {
+        if (document.querySelector('script[src*="chart.js"]')) { res(); return; }
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+        s.onload = res; s.onerror = rej;
+        document.head.appendChild(s);
+      });
+    } catch(e) { return; }
+  }
+
+  if (reportChartInstance) { reportChartInstance.destroy(); reportChartInstance = null; }
+
+  const msInDay = 86400000;
+  const days    = Math.max(1, Math.round((end - start) / msInDay));
+  const labels  = [];
+  const data    = [];
+
+  if (days <= 1) {
+    // Hourly
+    for (let h = 0; h < 24; h++) {
+      const hStart = new Date(start); hStart.setHours(h,0,0,0);
+      const hEnd   = new Date(start); hEnd.setHours(h,59,59,999);
+      labels.push(`${String(h).padStart(2,'0')}:00`);
+      data.push(orders.filter(o => { const d=new Date(o.date); return d>=hStart&&d<=hEnd; }).reduce((s,o)=>s+(o.total||0),0));
+    }
+  } else if (days <= 31) {
+    // Daily
+    for (let i = 0; i < days; i++) {
+      const d = new Date(start); d.setDate(start.getDate()+i);
+      const dEnd = new Date(d); dEnd.setHours(23,59,59,999);
+      labels.push(d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}));
+      data.push(orders.filter(o => { const od=new Date(o.date); return od>=d&&od<=dEnd; }).reduce((s,o)=>s+(o.total||0),0));
+    }
+  } else {
+    // Monthly
+    const months = Math.min(12, Math.ceil(days/30));
+    for (let i = 0; i < months; i++) {
+      const m = new Date(start); m.setMonth(start.getMonth()+i,1); m.setHours(0,0,0,0);
+      const mEnd = new Date(m); mEnd.setMonth(m.getMonth()+1,0); mEnd.setHours(23,59,59,999);
+      labels.push(m.toLocaleDateString('en-GB',{month:'short',year:'2-digit'}));
+      data.push(orders.filter(o => { const od=new Date(o.date); return od>=m&&od<=mEnd; }).reduce((s,o)=>s+(o.total||0),0));
+    }
+  }
+
+  reportChartInstance = new window.Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Revenue (Rs.)',
+        data,
+        backgroundColor: 'rgba(200,16,46,0.6)',
+        borderColor: '#c8102e',
+        borderRadius: 5, borderWidth: 1,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#64748b',font:{size:10}} },
+        y: { grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#64748b',font:{size:10}, callback:v=>`Rs.${Number(v).toLocaleString()}`} }
+      }
+    }
+  });
+}
+
+// Re-render report when tab is opened
+const _origNavInit = initAdminNavigation;
+
+/* ============================================================
+   DISTRIBUTORS / DISTRIBUTION PARTNERS MANAGEMENT
+   ============================================================ */
+const DIST_KEY = 'gul_distribution_partners';
+
+function getDistributors() {
+  try { return JSON.parse(localStorage.getItem(DIST_KEY) || '[]'); } catch(e) { return []; }
+}
+
+function saveDistributor(data) {
+  const list = getDistributors();
+  const idx  = list.findIndex(d => d.id === data.id);
+  if (idx > -1) { list[idx] = { ...list[idx], ...data }; }
+  else           { list.unshift(data); }
+  localStorage.setItem(DIST_KEY, JSON.stringify(list));
+}
+
+function initDistributorsManagement() {
+  window.renderDistributors = renderDistributors;
+  renderDistributors();
+  updateAdminBadges();
+}
+
+function renderDistributors() {
+  const container = document.getElementById('distributors-table-body');
+  if (!container) return;
+  const filter = document.getElementById('dist-status-filter')?.value || 'all';
+  let list = getDistributors();
+  if (filter !== 'all') list = list.filter(d => d.status === filter);
+
+  if (!list.length) {
+    container.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:36px;color:#64748b;">
+      No distribution partners yet.<br><span style="font-size:0.78rem;">Partners apply via the <strong>Distribution Partner Portal</strong> page.</span>
+    </td></tr>`;
+    return;
+  }
+
+  container.innerHTML = list.map(d => `
+    <tr>
+      <td><strong style="color:#06b6d4;font-family:monospace;font-size:0.8rem;">${d.id}</strong></td>
+      <td>
+        <div style="font-weight:700;color:#fff;font-size:0.86rem;">${d.companyName}</div>
+        <div style="font-size:0.72rem;color:#64748b;">${d.contactPerson} • ${d.phone}</div>
+        <div style="font-size:0.72rem;color:#475569;">${d.email}</div>
+      </td>
+      <td><span style="font-size:0.76rem;background:#1e293b;padding:2px 8px;border-radius:4px;color:#cbd5e1;">${d.partnerType}</span></td>
+      <td style="font-size:0.82rem;color:#94a3b8;">${d.region || 'Pakistan'}</td>
+      <td style="font-size:0.82rem;color:#fff;">${d.monthlyVolume || 'N/A'}</td>
+      <td style="font-size:0.76rem;color:#64748b;">${new Date(d.date).toLocaleDateString('en-GB')}</td>
+      <td>
+        <select class="admin-input" style="padding:4px 8px;font-size:0.76rem;" onchange="window.updateDistributorStatus('${d.id}',this.value)">
+          <option value="Pending Review" ${d.status==='Pending Review'?'selected':''}>Pending Review</option>
+          <option value="Under Discussion" ${d.status==='Under Discussion'?'selected':''}>Under Discussion</option>
+          <option value="Approved" ${d.status==='Approved'?'selected':''}>Approved</option>
+          <option value="Rejected" ${d.status==='Rejected'?'selected':''}>Rejected</option>
+        </select>
+      </td>
+      <td>
+        <a href="https://wa.me/${d.phone.replace(/[^0-9]/g,'')}?text=${encodeURIComponent(`Hello ${d.contactPerson}, this is Gul Foods Distribution Dept regarding your application ${d.id}.`)}"
+          target="_blank" class="table-action-btn" style="background:#25d366;color:#fff;border-color:#25d366;" title="WhatsApp">
+          <i class="fa-brands fa-whatsapp"></i>
+        </a>
+        <button class="table-action-btn delete" title="Delete" onclick="window.deleteDistributor('${d.id}')">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.updateDistributorStatus = function(id, status) {
+  const list = getDistributors();
+  const d    = list.find(x => x.id === id);
+  if (d) { d.status = status; localStorage.setItem(DIST_KEY, JSON.stringify(list)); }
+  adminNotify(`Partner ${id} status → ${status}`, 'success');
+  logActivity('Distributor status updated', `${id} → ${status}`);
+};
+
+window.deleteDistributor = function(id) {
+  if (!confirm(`Delete distributor application ${id}?`)) return;
+  const list = getDistributors().filter(d => d.id !== id);
+  localStorage.setItem(DIST_KEY, JSON.stringify(list));
+  adminNotify(`Application ${id} deleted.`, 'info');
+  renderDistributors();
+  updateAdminBadges();
+};
+
+/* ============================================================
+   CHANGE ADMIN PASSWORD
+   ============================================================ */
+const ADMIN_CREDS_KEY = 'gul_admin_credentials_v1';
+
+function getAdminCredentials() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ADMIN_CREDS_KEY) || '[]');
+    if (saved.length) return saved;
+  } catch(e) {}
+  // defaults
+  return [
+    { username:'admin',    password:'GulFoods@2026' },
+    { username:'gulfoods', password:'GulAdmin#90' },
+    { username:'gulfood',  password:'123456' },
+  ];
+}
+
+window.changeAdminPassword = function() {
+  const current = document.getElementById('pwd-current')?.value;
+  const newPwd  = document.getElementById('pwd-new')?.value;
+  const confirm = document.getElementById('pwd-confirm')?.value;
+  const msgEl   = document.getElementById('pwd-message');
+
+  const show = (msg, success) => {
+    if (!msgEl) return;
+    msgEl.style.display    = 'block';
+    msgEl.style.background = success ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)';
+    msgEl.style.border     = `1px solid ${success ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`;
+    msgEl.style.color      = success ? '#6ee7b7' : '#fca5a5';
+    msgEl.textContent      = msg;
+    setTimeout(() => { if(msgEl) msgEl.style.display='none'; }, 4000);
+  };
+
+  if (!current || !newPwd || !confirm) { show('Please fill in all three fields.', false); return; }
+  if (newPwd.length < 6)               { show('New password must be at least 6 characters.', false); return; }
+  if (newPwd !== confirm)              { show('New passwords do not match.', false); return; }
+
+  const creds = getAdminCredentials();
+  const admin = creds.find(c => c.username === 'admin');
+
+  if (!admin || admin.password !== current) { show('Current password is incorrect.', false); return; }
+
+  admin.password = newPwd;
+  localStorage.setItem(ADMIN_CREDS_KEY, JSON.stringify(creds));
+
+  // Also update session-level script creds by storing in sessionStorage hint
+  sessionStorage.setItem('gul_admin_new_pwd', newPwd);
+
+  show('✅ Password changed successfully! Use new password on next login.', true);
+  adminNotify('Admin password updated!', 'success');
+  logActivity('Admin password changed');
+
+  // Clear fields
+  ['pwd-current','pwd-new','pwd-confirm'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+};
+
+/* Make reports re-render when tab opened */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.admin-nav-item[data-tab]').forEach(item => {
+    item.addEventListener('click', () => {
+      if (item.getAttribute('data-tab') === 'reports') {
+        setTimeout(renderSalesReport, 50);
+      }
+      if (item.getAttribute('data-tab') === 'distributors') {
+        renderDistributors();
+      }
+    });
+  });
+});

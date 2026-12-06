@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Become a Distribution Partner | Gul Foods (Pvt) Limited</title>
+  <meta name="description" content="Join Gul Foods as an authorized distribution partner. Apply for regional distribution rights for our premium food products across Pakistan.">
+  <link rel="icon" href="assets/images/gul_sauces_lineup.png" type="image/png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    .dist-page { min-height: 100vh; background: var(--bg-body,#0d0d1a); color: var(--text-main,#f1f5f9); }
+
+    /* Hero */
+    .dist-hero {
+      background: linear-gradient(135deg,#1a0533 0%,#0d0d1a 60%,#0f172a 100%);
+      padding: 80px 0 60px; text-align: center; position: relative; overflow: hidden;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .dist-hero::before {
+      content:''; position:absolute; top:-100px; left:50%; transform:translateX(-50%);
+      width:600px; height:600px;
+      background: radial-gradient(circle,rgba(232,25,44,0.2) 0%,transparent 70%);
+      filter: blur(60px); pointer-events:none;
+    }
+    .dist-hero-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.14);
+      padding:6px 16px; border-radius:9999px; font-size:0.78rem; font-weight:700;
+      color:var(--gold,#f59e0b); margin-bottom:20px;
+    }
+    .dist-hero h1 {
+      font-family:'Playfair Display',Georgia,serif;
+      font-size: clamp(1.9rem,5vw,3.2rem); font-weight:800; color:#fff;
+      margin-bottom:16px; line-height:1.15;
+    }
+    .dist-hero h1 span { background:linear-gradient(135deg,#e8192c,#ff6b35,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+    .dist-hero p { font-size:1rem; color:#94a3b8; max-width:580px; margin:0 auto 32px; line-height:1.75; }
+
+    /* Stats strip */
+    .dist-stats {
+      display: flex; justify-content:center; gap:clamp(20px,4vw,60px);
+      flex-wrap:wrap; margin-top:8px;
+    }
+    .dist-stat { text-align:center; }
+    .dist-stat-num { font-size:clamp(1.4rem,3vw,2rem); font-weight:800; color:#fff; display:block;
+      background:linear-gradient(135deg,#e8192c,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+    .dist-stat-label { font-size:0.76rem; color:#64748b; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+
+    /* Benefits */
+    .dist-benefits { padding:70px 0; background: rgba(255,255,255,0.01); border-bottom:1px solid rgba(255,255,255,0.05); }
+    .dist-benefits-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+    .dist-benefit-card {
+      background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);
+      border-radius:16px; padding:24px 20px; transition:all 0.25s;
+    }
+    .dist-benefit-card:hover { border-color:rgba(232,25,44,0.3); transform:translateY(-4px); }
+    .dist-benefit-icon {
+      width:48px; height:48px; border-radius:12px; margin-bottom:14px;
+      display:flex; align-items:center; justify-content:center; font-size:1.3rem;
+    }
+    .dist-benefit-card h4 { font-size:0.95rem; font-weight:800; color:#fff; margin-bottom:6px; }
+    .dist-benefit-card p  { font-size:0.82rem; color:#64748b; line-height:1.6; }
+
+    /* Types */
+    .dist-types { padding:60px 0; }
+    .dist-types-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; }
+    .dist-type-card {
+      background:rgba(255,255,255,0.03); border:2px solid rgba(255,255,255,0.07);
+      border-radius:14px; padding:20px; cursor:pointer; transition:all 0.2s;
+      position:relative;
+    }
+    .dist-type-card.selected { border-color:#e8192c; background:rgba(232,25,44,0.08); }
+    .dist-type-card:hover { border-color:rgba(232,25,44,0.3); }
+    .dist-type-card input[type=radio] { position:absolute; opacity:0; }
+    .dist-type-label { display:flex; flex-direction:column; gap:6px; cursor:pointer; }
+    .dist-type-icon { font-size:1.5rem; margin-bottom:6px; }
+    .dist-type-name { font-size:0.92rem; font-weight:800; color:#fff; }
+    .dist-type-desc { font-size:0.76rem; color:#64748b; line-height:1.5; }
+
+    /* Form */
+    .dist-form-section { padding:70px 0; background:linear-gradient(180deg,#0d0d1a,#120d1a); }
+    .dist-form-wrap {
+      background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);
+      border-radius:24px; padding:clamp(24px,4vw,48px); max-width:860px; margin:0 auto;
+      box-shadow: 0 20px 48px rgba(0,0,0,0.4);
+    }
+    .dist-form-wrap h2 {
+      font-family:'Playfair Display',Georgia,serif; font-size:clamp(1.4rem,3vw,1.9rem);
+      font-weight:800; color:#fff; margin-bottom:6px;
+    }
+    .dist-form-wrap > p { font-size:0.86rem; color:#64748b; margin-bottom:28px; }
+
+    .form-section-title {
+      font-size:0.76rem; font-weight:800; text-transform:uppercase; letter-spacing:1.5px;
+      color:#94a3b8; margin-bottom:16px; margin-top:28px; padding-bottom:8px;
+      border-bottom:1px solid rgba(255,255,255,0.07);
+      display:flex; align-items:center; gap:8px;
+    }
+    .form-section-title:first-child { margin-top:0; }
+    .form-section-title i { color:#e8192c; }
+
+    .form-grid { display:grid; grid-template-columns:1fr; gap:14px; }
+    @media(min-width:580px) { .form-grid { grid-template-columns:1fr 1fr; } }
+    .form-grid.cols-3 { grid-template-columns:1fr; }
+    @media(min-width:720px) { .form-grid.cols-3 { grid-template-columns:repeat(3,1fr); } }
+    .form-full { grid-column: 1 / -1; }
+
+    .form-group { display:flex; flex-direction:column; gap:5px; }
+    .form-group label { font-size:0.78rem; font-weight:600; color:#94a3b8; }
+    .form-group label span.req { color:#e8192c; }
+    .form-group input, .form-group select, .form-group textarea {
+      background:rgba(255,255,255,0.07); border:1.5px solid rgba(255,255,255,0.12);
+      border-radius:9px; padding:11px 13px; color:#fff; font-size:0.88rem;
+      outline:none; transition:border 0.2s; font-family:inherit; width:100%;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color:#e8192c; box-shadow:0 0 0 3px rgba(232,25,44,0.15);
+    }
+    .form-group input::placeholder, .form-group textarea::placeholder { color:#334155; }
+    .form-group select option { background:#1a1a35; color:#fff; }
+    .form-group textarea { resize:vertical; min-height:80px; }
+
+    .checkbox-group { display:flex; flex-direction:column; gap:8px; }
+    .checkbox-label {
+      display:flex; align-items:flex-start; gap:10px;
+      background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);
+      border-radius:8px; padding:10px 12px; cursor:pointer; transition:all 0.2s;
+    }
+    .checkbox-label:hover { border-color:rgba(232,25,44,0.3); }
+    .checkbox-label input[type=checkbox] { width:16px; height:16px; accent-color:#e8192c; flex-shrink:0; margin-top:1px; }
+    .checkbox-label span { font-size:0.84rem; color:#cbd5e1; font-weight:600; }
+    .checkbox-label small { display:block; font-size:0.72rem; color:#64748b; margin-top:1px; }
+
+    .terms-box {
+      background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);
+      border-radius:10px; padding:16px; font-size:0.82rem; color:#64748b; line-height:1.6;
+      margin-top:8px;
+    }
+    .terms-box strong { color:#94a3b8; }
+
+    .btn-dist-submit {
+      width:100%; background:linear-gradient(135deg,#e8192c,#ff6b35);
+      color:#fff; font-weight:800; font-size:1rem;
+      padding:15px; border-radius:12px; border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      box-shadow:0 6px 20px rgba(232,25,44,0.4);
+      transition:transform 0.2s, box-shadow 0.2s; font-family:inherit;
+      margin-top:24px;
+    }
+    .btn-dist-submit:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(232,25,44,0.55); }
+
+    .success-screen {
+      display:none; text-align:center; padding:40px 20px;
+    }
+    .success-screen.active { display:block; }
+    .dist-form-wrap.submitted .dist-form-content { display:none; }
+    .dist-form-wrap.submitted .success-screen    { display:block; }
+
+    /* Process steps */
+    .process-steps { padding:60px 0; border-top:1px solid rgba(255,255,255,0.05); }
+    .steps-grid { display:flex; gap:0; flex-wrap:wrap; }
+    .step-item {
+      flex:1; min-width:160px; display:flex; flex-direction:column; align-items:center;
+      text-align:center; padding:20px 16px; position:relative;
+    }
+    .step-item:not(:last-child)::after {
+      content:''; position:absolute; top:28px; right:-1px;
+      width:2px; height:30px; background:rgba(255,255,255,0.1);
+    }
+    @media(max-width:600px) { .step-item:not(:last-child)::after { display:none; } }
+    .step-num {
+      width:48px; height:48px; border-radius:50%; margin-bottom:12px;
+      background:linear-gradient(135deg,#e8192c,#ff6b35);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:900; font-size:1.1rem; color:#fff;
+      box-shadow:0 4px 14px rgba(232,25,44,0.4);
+    }
+    .step-title { font-size:0.88rem; font-weight:800; color:#fff; margin-bottom:4px; }
+    .step-desc  { font-size:0.76rem; color:#64748b; line-height:1.5; }
+  </style>
+</head>
+<body class="dist-page">
+
+  <!-- Navbar -->
+  <header class="site-header" id="site-header">
+    <div class="container navbar">
+      <a href="index.html" class="brand-logo">
+        <div class="brand-emblem"><span>Gul</span></div>
+        <div class="brand-text">
+          <div class="brand-name">GUL FOODS <span class="reg">®</span></div>
+          <span class="brand-tagline">Taste of Purity • Since 1990</span>
+        </div>
+      </a>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <a href="index.html" class="btn-secondary" style="padding:9px 18px;font-size:0.86rem;">
+          <i class="fa-solid fa-store"></i> Back to Store
+        </a>
+        <a href="index.html#b2b-section" class="btn-primary" style="padding:9px 18px;font-size:0.86rem;">
+          <i class="fa-solid fa-handshake"></i> B2B Inquiry
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="dist-hero">
+    <div class="container" style="position:relative;z-index:1;">
+      <div class="dist-hero-badge">
+        <i class="fa-solid fa-award"></i> Official Distribution Partner Program
+      </div>
+      <h1>Grow Your Business with<br><span>Gul Foods Distribution</span></h1>
+      <p>Join Pakistan's most trusted food brand as an authorized regional distribution partner. Access exclusive pricing, dedicated support, and a 60-product lineup trusted by 500,000+ households.</p>
+      <div class="dist-stats">
+        <div class="dist-stat">
+          <span class="dist-stat-num">34+</span>
+          <span class="dist-stat-label">Years in Market</span>
+        </div>
+        <div class="dist-stat">
+          <span class="dist-stat-num">60</span>
+          <span class="dist-stat-label">SKUs Available</span>
+        </div>
+        <div class="dist-stat">
+          <span class="dist-stat-num">500k+</span>
+          <span class="dist-stat-label">Happy Customers</span>
+        </div>
+        <div class="dist-stat">
+          <span class="dist-stat-num">100%</span>
+          <span class="dist-stat-label">Halal Certified</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section class="dist-benefits">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:40px;">
+        <div style="font-size:0.76rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;background:linear-gradient(135deg,#e8192c,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;">Why Partner With Us</div>
+        <h2 style="font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:800;color:#fff;">Benefits of Distribution Partnership</h2>
+      </div>
+      <div class="dist-benefits-grid">
+        <div class="dist-benefit-card">
+          <div class="dist-benefit-icon" style="background:rgba(232,25,44,0.14);color:#e8192c;"><i class="fa-solid fa-tag"></i></div>
+          <h4>Exclusive Pricing Tiers</h4>
+          <p>Get distributor-level pricing with 20–35% margins. Volume-based discount tiers for consistent ordering.</p>
+        </div>
+        <div class="dist-benefit-card">
+          <div class="dist-benefit-icon" style="background:rgba(16,185,129,0.14);color:#10b981;"><i class="fa-solid fa-map-location-dot"></i></div>
+          <h4>Protected Territory</h4>
+          <p>Exclusive regional distribution rights. No competition from other Gul Foods distributors in your area.</p>
+        </div>
+        <div class="dist-benefit-card">
+          <div class="dist-benefit-icon" style="background:rgba(245,158,11,0.14);color:#f59e0b;"><i class="fa-solid fa-headset"></i></div>
+          <h4>Dedicated Account Manager</h4>
+          <p>Direct access to your personal Gul Foods account manager for orders, logistics, and support.</p>
+        </div>
+        <div class="dist-benefit-card">
+          <div class="dist-benefit-icon" style="background:rgba(59,130,246,0.14);color:#3b82f6;"><i class="fa-solid fa-truck-fast"></i></div>
+          <h4>Priority Logistics</h4>
+          <p>Factory-direct delivery with priority dispatch. Cold chain management for temperature-sensitive products.</p>
+        </div>
+        <div class="dist-benefit-card">
+          <div class="dist-benefit-icon" style="background:rgba(139,92,246,0.14);color:#8b5cf6;"><i class="fa-solid fa-rectangle-ad"></i></div>
+          <h4>Marketing Support</h4>
+          <p>Co-branded marketing materials, shelf displays, and national advertising support for your region.</p>
+        </div>
+        <div class="dist-benefit-card">
+          <div class="dist-benefit-icon" style="background:rgba(6,182,212,0.14);color:#06b6d4;"><i class="fa-solid fa-certificate"></i></div>
+          <h4>Official Certification</h4>
+          <p>Authorized distributor certificate, NTN registration support, and legal distribution agreement.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="process-steps">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:36px;">
+        <h2 style="font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:#fff;">Application Process</h2>
+        <p style="color:#64748b;font-size:0.88rem;margin-top:6px;">From application to first delivery in as little as 7 working days.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-title">Submit Application</div>
+          <div class="step-desc">Fill the form below with your company details and distribution requirements.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-title">Review & Verification</div>
+          <div class="step-desc">Our team verifies your business credentials within 2–3 working days.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-title">Meeting & Agreement</div>
+          <div class="step-desc">We finalize territory, pricing, and sign the official distribution agreement.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <div class="step-title">Onboarding</div>
+          <div class="step-desc">Receive your first order, marketing materials, and dedicated account access.</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">5</div>
+          <div class="step-title">Start Distributing</div>
+          <div class="step-desc">Begin selling with full Gul Foods support and exclusive pricing.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Application Form -->
+  <section class="dist-form-section">
+    <div class="container">
+      <div class="dist-form-wrap" id="dist-form-wrap">
+
+        <!-- Form Content -->
+        <div class="dist-form-content">
+          <h2><i class="fa-solid fa-file-contract" style="color:#e8192c;margin-right:10px;"></i>Distribution Partner Application</h2>
+          <p>Complete the form below. Our distribution team will contact you within 48 hours.</p>
+
+          <form id="distributor-form" novalidate>
+
+            <!-- Partner Type -->
+            <div class="form-section-title"><i class="fa-solid fa-briefcase"></i> Select Partner Type</div>
+            <div class="dist-types-grid" id="partner-type-grid">
+              <div class="dist-type-card" onclick="selectPartnerType(this,'Regional Distributor')">
+                <input type="radio" name="partnerType" value="Regional Distributor">
+                <label class="dist-type-label">
+                  <span class="dist-type-icon">🗺️</span>
+                  <span class="dist-type-name">Regional Distributor</span>
+                  <span class="dist-type-desc">Covers a city or multiple districts. Supplies retailers and wholesalers.</span>
+                </label>
+              </div>
+              <div class="dist-type-card" onclick="selectPartnerType(this,'Retail Chain / Supermarket')">
+                <input type="radio" name="partnerType" value="Retail Chain / Supermarket">
+                <label class="dist-type-label">
+                  <span class="dist-type-icon">🏪</span>
+                  <span class="dist-type-name">Retail Chain / Supermarket</span>
+                  <span class="dist-type-desc">Multi-branch retail business wanting direct factory supply.</span>
+                </label>
+              </div>
+              <div class="dist-type-card" onclick="selectPartnerType(this,'Wholesale Trader')">
+                <input type="radio" name="partnerType" value="Wholesale Trader">
+                <label class="dist-type-label">
+                  <span class="dist-type-icon">📦</span>
+                  <span class="dist-type-name">Wholesale Trader</span>
+                  <span class="dist-type-desc">Bulk buyer supplying smaller retailers and market stalls.</span>
+                </label>
+              </div>
+              <div class="dist-type-card" onclick="selectPartnerType(this,'Export / International')">
+                <input type="radio" name="partnerType" value="Export / International">
+                <label class="dist-type-label">
+                  <span class="dist-type-icon">🌍</span>
+                  <span class="dist-type-name">Export / International</span>
+                  <span class="dist-type-desc">Overseas distribution to diaspora markets (UAE, UK, USA, etc.).</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Company Information -->
+            <div class="form-section-title" style="margin-top:28px;"><i class="fa-solid fa-building"></i> Company Information</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Company / Business Name <span class="req">*</span></label>
+                <input type="text" id="dist-company" placeholder="Al-Madina Traders (Pvt) Ltd" required>
+              </div>
+              <div class="form-group">
+                <label>Business Registration Type <span class="req">*</span></label>
+                <select id="dist-reg-type" required>
+                  <option value="">Select type</option>
+                  <option>Sole Proprietorship</option>
+                  <option>Partnership</option>
+                  <option>Private Limited (Pvt Ltd)</option>
+                  <option>Public Limited</option>
+                  <option>Informal / Unregistered Business</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>NTN Number (if registered)</label>
+                <input type="text" id="dist-ntn" placeholder="e.g. 1234567-8">
+              </div>
+              <div class="form-group">
+                <label>Years in Business</label>
+                <select id="dist-years">
+                  <option value="">Select</option>
+                  <option>Less than 1 year</option>
+                  <option>1–3 years</option>
+                  <option>3–5 years</option>
+                  <option>5–10 years</option>
+                  <option>More than 10 years</option>
+                </select>
+              </div>
+              <div class="form-group form-full">
+                <label>Company Address / Head Office <span class="req">*</span></label>
+                <input type="text" id="dist-address" placeholder="Building, Street, Area, City" required>
+              </div>
+            </div>
+
+            <!-- Contact Person -->
+            <div class="form-section-title"><i class="fa-solid fa-user-tie"></i> Contact Person</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Full Name <span class="req">*</span></label>
+                <input type="text" id="dist-contact" placeholder="Muhammad Asim Khan" required>
+              </div>
+              <div class="form-group">
+                <label>Designation / Role</label>
+                <input type="text" id="dist-designation" placeholder="CEO / Owner / Director">
+              </div>
+              <div class="form-group">
+                <label>Mobile / WhatsApp <span class="req">*</span></label>
+                <input type="tel" id="dist-phone" placeholder="+92 300 1234567" required>
+              </div>
+              <div class="form-group">
+                <label>Office / Landline</label>
+                <input type="tel" id="dist-landline" placeholder="(021) 1234567">
+              </div>
+              <div class="form-group">
+                <label>Email Address <span class="req">*</span></label>
+                <input type="email" id="dist-email" placeholder="business@company.com" required>
+              </div>
+              <div class="form-group">
+                <label>Website (if any)</label>
+                <input type="url" id="dist-website" placeholder="https://yourcompany.com">
+              </div>
+            </div>
+
+            <!-- Distribution Details -->
+            <div class="form-section-title"><i class="fa-solid fa-route"></i> Distribution Details</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Primary Region / City <span class="req">*</span></label>
+                <select id="dist-region" required>
+                  <option value="">Select primary region</option>
+                  <option>Karachi</option>
+                  <option>Lahore</option>
+                  <option>Islamabad / Rawalpindi</option>
+                  <option>Faisalabad</option>
+                  <option>Multan</option>
+                  <option>Peshawar</option>
+                  <option>Quetta</option>
+                  <option>Sialkot</option>
+                  <option>Gujranwala</option>
+                  <option>Hyderabad</option>
+                  <option>Sukkur / Interior Sindh</option>
+                  <option>Southern Punjab</option>
+                  <option>KPK (Multiple Districts)</option>
+                  <option>Balochistan</option>
+                  <option>AJK / Gilgit-Baltistan</option>
+                  <option>International / Export</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Coverage Area (districts/cities served)</label>
+                <input type="text" id="dist-coverage" placeholder="e.g. Karachi, Hyderabad, Thatta">
+              </div>
+              <div class="form-group">
+                <label>Target Monthly Volume (units) <span class="req">*</span></label>
+                <select id="dist-volume" required>
+                  <option value="">Select range</option>
+                  <option>500 – 1,000 units/month</option>
+                  <option>1,000 – 5,000 units/month</option>
+                  <option>5,000 – 10,000 units/month</option>
+                  <option>10,000 – 25,000 units/month</option>
+                  <option>25,000+ units/month</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Existing Distribution Network</label>
+                <select id="dist-network">
+                  <option value="">Select</option>
+                  <option>Retail shops only</option>
+                  <option>Wholesale markets</option>
+                  <option>Supermarkets / chains</option>
+                  <option>Mixed (retail + wholesale)</option>
+                  <option>No existing network (new entry)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Number of Retailers / Outlets Currently Served</label>
+                <input type="number" id="dist-outlets" placeholder="e.g. 150" min="0">
+              </div>
+              <div class="form-group">
+                <label>Warehouse / Storage Space Available</label>
+                <select id="dist-warehouse">
+                  <option value="">Select</option>
+                  <option>No warehouse (delivery-only)</option>
+                  <option>Small (up to 500 sq ft)</option>
+                  <option>Medium (500–2000 sq ft)</option>
+                  <option>Large (2000+ sq ft)</option>
+                  <option>Temperature-controlled storage</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Product Interest -->
+            <div class="form-section-title"><i class="fa-solid fa-boxes-stacked"></i> Product Categories of Interest</div>
+            <div class="checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" name="products" value="Soups & Stocks">
+                <div><span>Soups & Stocks (Chicken Soup Cubes, Corn Soup)</span><small>Flagship category — highest demand</small></div>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="products" value="Sauces & Condiments">
+                <div><span>Sauces & Condiments (Ketchup, Chilli Garlic, Chinese Sauces)</span><small>10 SKUs including 5kg commercial packs</small></div>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="products" value="Mayonnaise & Dips">
+                <div><span>Mayonnaise & Dips (Creamy, Garlic, Chipotle, Light)</span><small>Premium segment, high margin</small></div>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="products" value="Recipe Spice Mixes">
+                <div><span>Recipe Spice Mixes (Biryani, Karahi, Nihari, Tikka)</span><small>12 SKUs — fastest growing category</small></div>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="products" value="Pure Ground Spices">
+                <div><span>Pure Ground Spices (Haldi, Lal Mirch, Dhania)</span><small>8 SKUs of daily-use spices</small></div>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="products" value="Pickles & Chutneys">
+                <div><span>Pickles & Chutneys (Mixed, Mango, Imli Chutney)</span><small>Traditional favorites</small></div>
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" name="products" value="Commercial / Bulk Packs">
+                <div><span>Commercial Bulk Packs (5kg Jerry Cans, 4kg Buckets, 1kg Tubs)</span><small>For restaurants & caterers</small></div>
+              </label>
+            </div>
+
+            <!-- Financial & Banking -->
+            <div class="form-section-title"><i class="fa-solid fa-landmark"></i> Financial Information</div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Bank Name</label>
+                <select id="dist-bank">
+                  <option value="">Select bank</option>
+                  <option>HBL (Habib Bank)</option>
+                  <option>MCB Bank</option>
+                  <option>UBL (United Bank)</option>
+                  <option>ABL (Allied Bank)</option>
+                  <option>Meezan Bank (Islamic)</option>
+                  <option>Bank Al Falah</option>
+                  <option>Standard Chartered</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Preferred Payment Terms</label>
+                <select id="dist-payment">
+                  <option value="">Select preference</option>
+                  <option>Advance Payment (5% discount)</option>
+                  <option>50% Advance, 50% on Delivery</option>
+                  <option>Payment on Delivery (COD)</option>
+                  <option>7-Day Credit Terms</option>
+                  <option>15-Day Credit Terms</option>
+                  <option>30-Day Credit Terms</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Initial Order Investment Budget</label>
+                <select id="dist-budget">
+                  <option value="">Select range</option>
+                  <option>Rs. 50,000 – 1,00,000</option>
+                  <option>Rs. 1,00,000 – 2,50,000</option>
+                  <option>Rs. 2,50,000 – 5,00,000</option>
+                  <option>Rs. 5,00,000 – 10,00,000</option>
+                  <option>Rs. 10,00,000+</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>How did you hear about us?</label>
+                <select id="dist-source">
+                  <option value="">Select</option>
+                  <option>Existing Gul Foods Distributor</option>
+                  <option>Trade Fair / Exhibition</option>
+                  <option>Google / Online Search</option>
+                  <option>Social Media</option>
+                  <option>Company Representative</option>
+                  <option>Word of Mouth</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="form-section-title"><i class="fa-solid fa-comment-dots"></i> Additional Information</div>
+            <div class="form-group">
+              <label>Tell us about your business & why you want to partner with Gul Foods</label>
+              <textarea id="dist-message" rows="4" placeholder="Describe your business, existing network, and your vision for distributing Gul Foods products in your region..."></textarea>
+            </div>
+
+            <!-- Terms -->
+            <div class="terms-box" style="margin-top:20px;">
+              <strong>Distribution Agreement Terms (Summary):</strong><br>
+              By submitting this application, you acknowledge that: (1) All information provided is accurate and verifiable. (2) This application does not guarantee approval of distribution rights. (3) Gul Foods reserves the right to approve, reject, or negotiate terms. (4) Approved partners will sign a formal Distribution Agreement. (5) Territory exclusivity is subject to minimum monthly order commitments.
+            </div>
+            <label class="checkbox-label" style="margin-top:12px;">
+              <input type="checkbox" id="dist-terms" required>
+              <div><span>I have read and agree to the Distribution Agreement terms above <span class="req">*</span></span>
+                <small>Your application will be submitted to the Gul Foods Distribution Department</small>
+              </div>
+            </label>
+
+            <!-- Error message -->
+            <div id="dist-error" style="display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:12px 14px;border-radius:8px;font-size:0.84rem;font-weight:600;margin-top:14px;"></div>
+
+            <button type="submit" class="btn-dist-submit">
+              <i class="fa-solid fa-paper-plane"></i> Submit Distribution Partner Application
+            </button>
+          </form>
+        </div>
+
+        <!-- Success Screen -->
+        <div class="success-screen">
+          <div style="width:72px;height:72px;border-radius:50%;background:rgba(16,185,129,0.15);border:2px solid #10b981;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;color:#10b981;">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <h2 style="font-family:'Playfair Display',Georgia,serif;font-size:1.8rem;font-weight:800;color:#fff;margin-bottom:8px;">Application Submitted!</h2>
+          <p id="success-ref" style="color:#64748b;font-size:0.88rem;margin-bottom:20px;"></p>
+          <p style="color:#94a3b8;font-size:0.9rem;margin-bottom:28px;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.7;">
+            Our distribution team will review your application and contact you within <strong style="color:#fff;">48 hours</strong> on the provided WhatsApp/phone number.
+          </p>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="index.html" class="btn-primary" style="padding:12px 24px;">
+              <i class="fa-solid fa-store"></i> Browse Products
+            </a>
+            <a href="index.html#b2b-section" class="btn-secondary" style="padding:12px 20px;">
+              <i class="fa-solid fa-handshake"></i> B2B Inquiry
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="background:#060610;padding:28px 0;border-top:1px solid rgba(255,255,255,0.05);text-align:center;">
+    <div class="container">
+      <p style="color:#334155;font-size:0.82rem;">© 1990–2026 Gul Foods (Pvt) Limited • Taste of Purity Since 1990 • 100% Halal Certified</p>
+      <p style="color:#1e293b;font-size:0.76rem;margin-top:5px;">
+        Distribution Enquiries: <a href="mailto:distribution@gulfoods.com.pk" style="color:#475569;">distribution@gulfoods.com.pk</a>
+        &nbsp;|&nbsp;
+        <a href="https://wa.me/923001234567" style="color:#25d366;">WhatsApp: +92 300 1234567</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Partner type selection
+    function selectPartnerType(card, value) {
+      document.querySelectorAll('.dist-type-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      card.querySelector('input[type=radio]').checked = true;
+    }
+
+    // Form submission
+    document.getElementById('distributor-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const errorEl = document.getElementById('dist-error');
+
+      // Validate required
+      const required = [
+        { id:'dist-company',  label:'Company Name' },
+        { id:'dist-contact',  label:'Contact Person' },
+        { id:'dist-phone',    label:'Mobile Number' },
+        { id:'dist-email',    label:'Email Address' },
+        { id:'dist-address',  label:'Company Address' },
+        { id:'dist-region',   label:'Primary Region' },
+        { id:'dist-volume',   label:'Target Monthly Volume' },
+        { id:'dist-reg-type', label:'Business Type' },
+      ];
+      for (const f of required) {
+        const el = document.getElementById(f.id);
+        if (!el || !el.value.trim()) {
+          errorEl.textContent = `Please fill in: ${f.label}`;
+          errorEl.style.display = 'block';
+          el?.focus();
+          return;
+        }
+      }
+
+      const partnerType = document.querySelector('input[name=partnerType]:checked')?.value;
+      if (!partnerType) { errorEl.textContent = 'Please select a Partner Type above.'; errorEl.style.display='block'; return; }
+
+      if (!document.getElementById('dist-terms').checked) {
+        errorEl.textContent = 'Please agree to the Distribution Agreement terms.';
+        errorEl.style.display = 'block'; return;
+      }
+      errorEl.style.display = 'none';
+
+      // Collect selected products
+      const products = [...document.querySelectorAll('input[name=products]:checked')].map(c => c.value);
+
+      // Build application object
+      const refId = 'DIST-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+      const application = {
+        id:            refId,
+        date:          new Date().toISOString(),
+        status:        'Pending Review',
+        partnerType,
+        companyName:   document.getElementById('dist-company').value.trim(),
+        regType:       document.getElementById('dist-reg-type').value,
+        ntn:           document.getElementById('dist-ntn').value.trim(),
+        yearsInBiz:    document.getElementById('dist-years').value,
+        address:       document.getElementById('dist-address').value.trim(),
+        contactPerson: document.getElementById('dist-contact').value.trim(),
+        designation:   document.getElementById('dist-designation').value.trim(),
+        phone:         document.getElementById('dist-phone').value.trim(),
+        landline:      document.getElementById('dist-landline').value.trim(),
+        email:         document.getElementById('dist-email').value.trim(),
+        website:       document.getElementById('dist-website').value.trim(),
+        region:        document.getElementById('dist-region').value,
+        coverage:      document.getElementById('dist-coverage').value.trim(),
+        monthlyVolume: document.getElementById('dist-volume').value,
+        network:       document.getElementById('dist-network').value,
+        outlets:       document.getElementById('dist-outlets').value,
+        warehouse:     document.getElementById('dist-warehouse').value,
+        products:      products,
+        bank:          document.getElementById('dist-bank').value,
+        paymentTerms:  document.getElementById('dist-payment').value,
+        budget:        document.getElementById('dist-budget').value,
+        source:        document.getElementById('dist-source').value,
+        message:       document.getElementById('dist-message').value.trim(),
+      };
+
+      // Save to localStorage (admin picks it up)
+      try {
+        const list = JSON.parse(localStorage.getItem('gul_distribution_partners') || '[]');
+        list.unshift(application);
+        localStorage.setItem('gul_distribution_partners', JSON.stringify(list));
+      } catch(err) {}
+
+      // Show success
+      document.getElementById('success-ref').textContent =
+        `Reference ID: ${refId} • Application received for ${application.companyName}`;
+      document.getElementById('dist-form-wrap').classList.add('submitted');
+    });
+  </script>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
