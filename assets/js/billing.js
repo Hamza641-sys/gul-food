@@ -160,7 +160,7 @@ export class BillingEngine {
 
         <div style="border-top:1px solid #e2e8f0;padding-top:18px;display:flex;justify-content:space-between;align-items:flex-end;font-size:0.8rem;color:#64748b;flex-wrap:wrap;gap:12px;">
           <div>
-            <div>Thank you for choosing <strong>Gul Foods</strong> â€” Taste of Purity Since 1990.</div>
+            <div>Thank you for choosing <strong>Gul Foods</strong> — Taste of Purity Since 1990.</div>
             <div style="margin-top:2px;">For inquiries: <strong style="color:#0f172a;">support@gulfoods.com.pk</strong></div>
           </div>
           <div style="text-align:center;width:200px;">
@@ -214,7 +214,7 @@ export class BillingEngine {
         </div>
         ${order.notes ? `<div style="border:1px solid #000;padding:4px;font-size:10px;margin-bottom:8px;">NOTE: ${order.notes}</div>` : ''}
         <div style="text-align:center;font-size:10px;border-top:1px dashed #000;padding-top:6px;">
-          Thank you for buying Gul Foods!<br>100% Halal â€¢ Since 1990
+          Thank you for buying Gul Foods!<br>100% Halal • Since 1990
         </div>
       </div>
     `;

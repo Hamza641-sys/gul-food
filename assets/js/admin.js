@@ -50,7 +50,52 @@ document.addEventListener('DOMContentLoaded', () => {
   initSalesReports();
   initDistributorsManagement();
   renderAnalyticsCharts();
+
+  // Pull customer orders / B2B inquiries / distributor applications
+  // from Firestore cloud so the admin sees them from ANY browser.
+  syncCloudData();
 });
+
+/* ============================================================
+   CLOUD DATA SYNC (Firestore -> Admin)
+   ============================================================ */
+
+// Global refresh hook — called after cloud sync to update all visible panels
+window.__adminRefreshAll = function() {
+  renderDashboardKPIs();
+  renderRecentOrdersOverview();
+  renderAdminOrdersTable();
+  renderAdminInquiries();
+  renderAdminProductsTable();
+  renderCustomersTable();
+  renderDistributors();
+  updateAdminBadges();
+};
+
+/* ============================================================
+   CLOUD DATA SYNC (Firestore -> Admin)
+   ============================================================ */
+async function syncCloudData() {
+  try {
+    // Give Firebase a moment to initialize (it's async)
+    let tries = 0;
+    while (!dbService.isFirebaseReady && tries < 20) {
+      await new Promise(r => setTimeout(r, 150));
+      tries++;
+    }
+    if (!dbService.isFirebaseReady) return; // offline/local mode — nothing to pull
+
+    const result = await dbService.pullCloudData();
+    if (result && (result.orders || result.inquiries || result.distributors)) {
+      // Re-render all data-driven panels with the merged cloud data
+      const refresh = window.__adminRefreshAll;
+      if (typeof refresh === 'function') refresh();
+      adminNotify('Cloud sync: new orders / leads / applications pulled from Firestore.', 'success');
+    }
+  } catch (err) {
+    console.warn('[Admin] Cloud sync skipped:', err);
+  }
+}
 
 /* ============================================================
    Mobile Admin Sidebar Toggle

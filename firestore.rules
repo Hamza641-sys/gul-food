@@ -1,0 +1,58 @@
+rules_version = '2';
+
+// GUL FOODS — Firestore Security Rules
+// Customer-side checkout writes orders/inquiries/distributors;
+// the Admin panel (client-side) reads them. Products & settings
+// are read by everyone, written only for catalog seeding.
+// NOTE: Because the admin panel runs fully client-side, order
+// reads must be public. Replace with a real backend before
+// storing sensitive customer data long-term.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Product catalog: public read, open write (admin seeds/edits from client)
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Store settings: public read, open write (admin edits from client)
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Orders: customers create; admin reads/updates (client-side)
+    match /orders/{orderId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if false; // tombstone (deleted:true) is used instead
+    }
+
+    // B2B inquiries from customers
+    match /inquiries/{inquiryId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if false;
+    }
+
+    // Distributor applications
+    match /distributors/{applicationId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if false;
+    }
+
+    // Customer user profiles (written by auth.js on login)
+    match /customers/{uid} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    // Deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

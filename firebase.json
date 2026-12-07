@@ -3,8 +3,11 @@
     "public": ".",
     "ignore": [
       "firebase.json",
+      "firestore.rules",
       ".firebaserc",
       ".gitignore",
+      ".git",
+      ".firebase",
       ".github",
       "node_modules",
       "server.js",
@@ -44,5 +47,8 @@
         ]
       }
     ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }

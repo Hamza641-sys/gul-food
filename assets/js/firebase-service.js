@@ -177,9 +177,84 @@ class DataService {
     }
   }
 
+  /* ============================================================
+     FIRESTORE CLOUD SYNC (orders / inquiries / distributors)
+     Writes customer-side records to Firestore so the Admin panel
+     can see them from any browser. Best-effort: if Firebase isn't
+     configured, records stay in localStorage (offline mode).
+     ============================================================ */
+  async _fsWrite(collName, docId, data) {
+    if (!this.isFirebaseReady || !this.firestore) return false;
+    try {
+      const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      await setDoc(doc(this.firestore, collName, docId), data, { merge: true });
+      return true;
+    } catch (err) {
+      console.warn(`[Gul Foods] Firestore write failed (${collName}/${docId}):`, err);
+      return false;
+    }
+  }
+
+  async _fsReadAll(collName) {
+    if (!this.isFirebaseReady || !this.firestore) return null;
+    try {
+      const { collection, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      const snap = await getDocs(collection(this.firestore, collName));
+      const out = [];
+      snap.forEach(d => out.push(d.data()));
+      return out;
+    } catch (err) {
+      console.warn(`[Gul Foods] Firestore read failed (${collName}):`, err);
+      return null;
+    }
+  }
+
+  /** Pull cloud records into localStorage (merge by id) — used by Admin on load */
+  async pullCloudData() {
+    if (!this.isFirebaseReady) return { orders: 0, inquiries: 0, distributors: 0 };
+    const result = { orders: 0, inquiries: 0, distributors: 0 };
+
+    const cloudOrders = await this._fsReadAll('orders');
+    if (Array.isArray(cloudOrders)) {
+      const local = this.getOrders();
+      const localIds = new Set(local.map(o => o.id));
+      const merged = local.concat(cloudOrders.filter(o => o && o.id && !o.deleted && !localIds.has(o.id)));
+      localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(merged));
+      result.orders = merged.length;
+    }
+
+    const cloudInquiries = await this._fsReadAll('inquiries');
+    if (Array.isArray(cloudInquiries)) {
+      const local = this.getInquiries();
+      const localIds = new Set(local.map(i => i.id));
+      const merged = local.concat(cloudInquiries.filter(i => i && i.id && !localIds.has(i.id)));
+      localStorage.setItem(STORAGE_KEYS.INQUIRIES, JSON.stringify(merged));
+      result.inquiries = merged.length;
+    }
+
+    const cloudDistributors = await this._fsReadAll('distributors');
+    if (Array.isArray(cloudDistributors)) {
+      let local = [];
+      try { local = JSON.parse(localStorage.getItem('gul_distribution_partners') || '[]'); } catch (e) {}
+      const localIds = new Set(local.map(d => d.refId || d.companyName));
+      const merged = local.concat(cloudDistributors.filter(d => d && !localIds.has(d.refId || d.companyName)));
+      localStorage.setItem('gul_distribution_partners', JSON.stringify(merged));
+      result.distributors = merged.length;
+    }
+
+    this.notifyListeners('orders_changed', this.getOrders());
+    this.notifyListeners('inquiries_changed', this.getInquiries());
+    return result;
+  }
+
+  /** Save a distributor application to the cloud */
+  async saveDistributorApplication(application) {
+    const id = application.refId || ('DIST-' + Date.now());
+    return this._fsWrite('distributors', id, { ...application, refId: id });
+  }
+
   // Event Subscription Bus
-  subscribe(event, callback) {
-    if (!this.listeners.has(event)) {
+  subscribe(event, callback) {    if (!this.listeners.has(event)) {
       this.listeners.set(event, []);
     }
     this.listeners.get(event).push(callback);
@@ -339,6 +414,9 @@ class DataService {
     existing.unshift(newOrder);
     localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(existing));
 
+    // Push to Firestore so the Admin panel sees this order from any browser
+    this._fsWrite('orders', newOrder.id, newOrder);
+
     // Decrement stock for each ordered item
     if (orderPayload.items && Array.isArray(orderPayload.items)) {
       const products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || '[]');
@@ -371,6 +449,8 @@ class DataService {
       order.status = newStatus;
       order.updatedAt = new Date().toISOString();
       localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+      // Sync status change to Firestore
+      this._fsWrite('orders', order.id, { id: order.id, status: newStatus, updatedAt: order.updatedAt });
       this.notifyListeners('orders_changed', orders);
       return true;
     }
@@ -381,6 +461,8 @@ class DataService {
     let orders = this.getOrders();
     orders = orders.filter(o => o.id !== orderId);
     localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+    // Also remove from Firestore cloud (tombstone: mark as deleted)
+    this._fsWrite('orders', orderId, { id: orderId, deleted: true, updatedAt: new Date().toISOString() });
     this.notifyListeners('orders_changed', orders);
     return true;
   }
@@ -539,6 +621,8 @@ class DataService {
     };
     inquiries.unshift(newInquiry);
     localStorage.setItem(STORAGE_KEYS.INQUIRIES, JSON.stringify(inquiries));
+    // Push to Firestore cloud
+    this._fsWrite('inquiries', newInquiry.id, newInquiry);
     this.notifyListeners('inquiries_changed', inquiries);
     return newInquiry;
   }
@@ -710,4 +794,8 @@ class DataService {
 }
 
 export const dbService = new DataService();
+
+// Expose globally so inline (non-module) scripts like the
+// distributor application form can use cloud sync.
+window.dbService = dbService;
 
