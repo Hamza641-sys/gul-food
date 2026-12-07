@@ -914,15 +914,24 @@
 
   var _authDropdownOpen = false;
 
-  // ── NAV BUTTON CLICK ─────────────────────────────────────────
+  // ── NAV BUTTON CLICK — directly open modal ───────────────────
   document.getElementById('nav-auth-btn').addEventListener('click', function(e) {
     e.stopPropagation();
-    if (_authDropdownOpen) {
-      _closeDD();
+    var user = null;
+    try { user = JSON.parse(localStorage.getItem('gul_auth_user') || 'null'); } catch(x) {}
+
+    if (user && user.email) {
+      // Logged in — show dropdown
+      if (_authDropdownOpen) {
+        _closeDD();
+      } else {
+        _renderDD();
+        document.getElementById('account-dropdown').style.display = 'block';
+        _authDropdownOpen = true;
+      }
     } else {
-      _renderDD();
-      document.getElementById('account-dropdown').style.display = 'block';
-      _authDropdownOpen = true;
+      // NOT logged in — open modal directly, no dropdown
+      openAuthModal('login');
     }
   });
 
