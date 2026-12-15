@@ -247,6 +247,19 @@ class DataService {
     return result;
   }
 
+  /** Read a single settings document (e.g. 'general', 'ai') from Firestore */
+  async getSettingsDoc(docId = 'general') {
+    if (!this.isFirebaseReady || !this.firestore) return null;
+    try {
+      const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      const snap = await getDoc(doc(this.firestore, 'settings', docId));
+      return snap.exists() ? snap.data() : null;
+    } catch (err) {
+      console.warn(`[Gul Foods] Firestore settings read failed (${docId}):`, err);
+      return null;
+    }
+  }
+
   /** Save a distributor application to the cloud */
   async saveDistributorApplication(application) {
     const id = application.refId || ('DIST-' + Date.now());

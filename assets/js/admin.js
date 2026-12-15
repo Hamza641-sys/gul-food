@@ -49,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNotifications();
   initSalesReports();
   initDistributorsManagement();
+  initAIAssistantConfig();
   renderAnalyticsCharts();
 
   // Pull customer orders / B2B inquiries / distributor applications
@@ -95,6 +96,60 @@ async function syncCloudData() {
   } catch (err) {
     console.warn('[Admin] Cloud sync skipped:', err);
   }
+}
+
+/* ============================================================
+   AI CUSTOMER ASSISTANT CONFIG (Groq)
+   Saves key/model/status to localStorage AND Firestore settings/ai
+   so the storefront bot gets AI mode in every customer browser.
+   ============================================================ */
+function initAIAssistantConfig() {
+  const keyInput = document.getElementById('ai-groq-key');
+  const modelSel = document.getElementById('ai-groq-model');
+  const enableSel = document.getElementById('ai-bot-enabled');
+  const saveBtn = document.getElementById('btn-save-ai-config');
+  if (!keyInput || !saveBtn) return;
+
+  // Prefill from localStorage
+  try {
+    const saved = JSON.parse(localStorage.getItem('GUL_GROQ_CONFIG') || '{}');
+    if (saved.apiKey) keyInput.value = saved.apiKey;
+    if (saved.model && modelSel) modelSel.value = saved.model;
+    if (saved.enabled === false && enableSel) enableSel.value = 'false';
+  } catch (e) {}
+
+  saveBtn.addEventListener('click', async () => {
+    const cfg = {
+      apiKey: keyInput.value.trim(),
+      model: modelSel ? modelSel.value : 'llama-3.3-70b-versatile',
+      enabled: enableSel ? enableSel.value !== 'false' : true,
+      updatedAt: new Date().toISOString()
+    };
+
+    // Save locally (admin browser)
+    localStorage.setItem('GUL_GROQ_CONFIG', JSON.stringify(cfg));
+
+    // Push to Firestore so ALL customer browsers pick it up
+    const status = document.getElementById('ai-save-status');
+    if (status) { status.textContent = 'Saving to Firestore cloud...'; status.style.color = '#f59e0b'; }
+    let cloudOk = false;
+    try {
+      let tries = 0;
+      while (!dbService.isFirebaseReady && tries < 14) {
+        await new Promise(r => setTimeout(r, 150)); tries++;
+      }
+      cloudOk = await dbService._fsWrite('settings', 'ai', cfg);
+    } catch (e) { cloudOk = false; }
+
+    if (status) {
+      status.textContent = cloudOk
+        ? '✅ Saved — live for all customers (browser + Firestore cloud).'
+        : '⚠️ Saved locally only — Firestore cloud not reachable.';
+      status.style.color = cloudOk ? '#10b981' : '#f59e0b';
+    }
+    adminNotify(cloudOk ? 'AI Assistant config saved to cloud!' : 'AI Assistant config saved locally.', 'success');
+    logActivity('AI Assistant (Groq) config updated');
+  });
 }
 
 /* ============================================================
