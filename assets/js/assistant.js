@@ -295,7 +295,11 @@ function buildWidget() {
   document.body.appendChild(fab);
   document.body.appendChild(panel);
 
-  panel.querySelector('#gul-ai-close').addEventListener('click', () => panel.classList.remove('open'));
+  panel.querySelector('#gul-ai-close').addEventListener('click', () => {
+    panel.classList.remove('open');
+    // Mark as seen so it doesn't auto-open again this session
+    sessionStorage.setItem(AUTO_OPEN_KEY, '1');
+  });
   panel.querySelector('#gul-ai-send').addEventListener('click', handleSend);
   panel.querySelector('#gul-ai-input').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') handleSend();
@@ -314,11 +318,72 @@ function buildWidget() {
 /* ============================================================
    INIT
    ============================================================ */
+
+const AUTO_OPEN_KEY = 'gul_ai_welcomed';   // sessionStorage — resets each new tab/session
+
 function initGulAssistant() {
   loadLocalConfig();
   buildWidget();
   // Warm up cloud config in background (non-blocking)
   loadCloudConfig().catch(() => {});
+
+  // ── AUTO-OPEN WELCOME (once per session) ──────────────────
+  // Show after 2.5s if user hasn't closed/seen it this session
+  if (!sessionStorage.getItem(AUTO_OPEN_KEY)) {
+    setTimeout(() => {
+      const panel = document.getElementById('gul-ai-panel');
+      const fab   = document.getElementById('gul-ai-fab');
+      if (!panel || panel.classList.contains('open')) return;
+
+      // Pulse the FAB button first (0.8s), then open panel
+      fab?.classList.add('gul-ai-fab-attention');
+      setTimeout(() => {
+        fab?.classList.remove('gul-ai-fab-attention');
+        panel.classList.add('open');
+        sessionStorage.setItem(AUTO_OPEN_KEY, '1');
+        document.getElementById('gul-ai-input')?.focus();
+
+        // Add a special intro banner inside the panel
+        _showWelcomeBanner();
+      }, 800);
+    }, 2500);
+  }
+}
+
+function _showWelcomeBanner() {
+  const box = document.getElementById('gul-ai-messages');
+  if (!box) return;
+
+  // Replace default welcome msg with an eye-catching intro card
+  box.innerHTML = '';
+
+  const card = document.createElement('div');
+  card.id = 'gul-ai-intro-card';
+  card.innerHTML = `
+    <div style="text-align:center;padding:6px 0 10px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#6d28d9,#4f46e5);
+        display:flex;align-items:center;justify-content:center;margin:0 auto 10px;
+        box-shadow:0 0 24px rgba(99,102,241,0.6);font-size:1.6rem;">🤖</div>
+      <div style="font-weight:800;font-size:1.05rem;color:#fff;margin-bottom:4px;">Gul AI Assistant</div>
+      <div style="font-size:0.76rem;color:#818cf8;font-weight:600;margin-bottom:12px;">
+        Powered by Groq · Instant Replies
+      </div>
+      <div style="background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.3);
+        border-radius:12px;padding:12px 14px;text-align:left;font-size:0.84rem;color:#e2e8f0;line-height:1.6;">
+        👋 <b>Assalam-o-Alaikum!</b> Main <b>Gul AI</b> hoon —<br>
+        Gul Foods ka 24/7 AI Assistant.<br><br>
+        Main aap ki madad kar sakta hoon:<br>
+        🛒 Product prices & details<br>
+        🚚 Delivery & order tracking<br>
+        🏭 Wholesale & B2B info<br>
+        ✅ Halal certifications<br><br>
+        <span style="color:#818cf8;font-weight:700;">Neeche chips tap karein ya kuch bhi poochein!</span>
+      </div>
+    </div>
+  `;
+  card.style.cssText = 'animation:gulAiBannerIn 0.4s cubic-bezier(0.16,1,0.3,1) both;';
+  box.appendChild(card);
+  box.scrollTop = 0;
 }
 
 window.gulAssistant = {
