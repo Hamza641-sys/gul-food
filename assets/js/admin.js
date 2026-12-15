@@ -110,18 +110,20 @@ function initAIAssistantConfig() {
   const saveBtn = document.getElementById('btn-save-ai-config');
   if (!keyInput || !saveBtn) return;
 
-  // Prefill from localStorage
+  // Prefill from localStorage — fallback to hardcoded default key
   try {
     const saved = JSON.parse(localStorage.getItem('GUL_GROQ_CONFIG') || '{}');
-    if (saved.apiKey) keyInput.value = saved.apiKey;
+    if (keyInput) keyInput.value = saved.apiKey || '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';
     if (saved.model && modelSel) modelSel.value = saved.model;
     if (saved.enabled === false && enableSel) enableSel.value = 'false';
-  } catch (e) {}
+  } catch (e) {
+    if (keyInput) keyInput.value = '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';
+  }
 
   saveBtn.addEventListener('click', async () => {
     const cfg = {
       apiKey: keyInput.value.trim(),
-      model: modelSel ? modelSel.value : 'llama-3.3-70b-versatile',
+      model: modelSel ? modelSel.value : 'openai/gpt-oss-120b',
       enabled: enableSel ? enableSel.value !== 'false' : true,
       updatedAt: new Date().toISOString()
     };

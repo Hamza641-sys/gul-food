@@ -13,7 +13,7 @@ const GROQ_CONFIG_KEY = 'GUL_GROQ_CONFIG';
 
 /* ── Runtime state ─────────────────────────────────────────── */
 const bot = {
-  config: { apiKey: '', model: 'llama-3.3-70b-versatile', enabled: true },
+  config: { apiKey: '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', model: 'openai/gpt-oss-120b', enabled: true },
   history: [],
   cloudConfigChecked: false,
 };
