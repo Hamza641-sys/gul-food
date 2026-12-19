@@ -1465,18 +1465,60 @@ export const GUL_STORE_INFO = {
   whatsapp: '+923299308737',
   email: 'gulfoods5@gmail.com',
   salesEmail: 'gulfoods5@gmail.com',
+  supportEmail: 'gulfoods5@gmail.com',
   address: 'Gul Foods Industrial Estate, Plot 42-B, Sector 15, Korangi Industrial Area, Karachi, Pakistan',
   freeShippingThreshold: 2500,
   standardShippingFee: 200,
+  minimumOrderAmount: 500,
+  deliveryDays: '2-5 working days',
+  deliveryNote: 'We deliver across all of Pakistan via TCS, Leopards, and M&P courier services.',
+  returnPolicy: '7-day return policy on damaged or incorrect items.',
+
+  /* ── All Pakistan Cities — Province-wise ── */
   cities: [
-    'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 
-    'Multan', 'Peshawar', 'Quetta', 'Sialkot', 'Gujranwala', 
-    'Hyderabad', 'Bahawalpur', 'Sargodha', 'Sukkur', 'All Pakistan'
+    // Sindh
+    'Karachi', 'Hyderabad', 'Sukkur', 'Larkana', 'Nawabshah',
+    'Mirpur Khas', 'Jacobabad', 'Shikarpur', 'Dadu', 'Thatta',
+    'Kotri', 'Badin', 'Sanghar', 'Khairpur', 'Ghotki',
+    // Punjab
+    'Lahore', 'Faisalabad', 'Rawalpindi', 'Gujranwala', 'Multan',
+    'Sialkot', 'Sargodha', 'Bahawalpur', 'Sheikhupura', 'Jhang',
+    'Rahim Yar Khan', 'Gujrat', 'Sahiwal', 'Okara', 'Kasur',
+    'Wah Cantt', 'Jhelum', 'Mandi Bahauddin', 'Chiniot', 'Khanewal',
+    'Hafizabad', 'Muzaffargarh', 'Vehari', 'Pakpattan', 'Narowal',
+    'Nankana Sahib', 'Attock', 'Chakwal', 'Mianwali', 'Bhakkar',
+    'Khushab', 'Toba Tek Singh', 'Lodhran', 'Bahawalnagar', 'Layyah',
+    'Dera Ghazi Khan', 'Rajanpur', 'Leiah', 'Renala Khurd',
+    // KPK
+    'Peshawar', 'Mardan', 'Abbottabad', 'Mingora (Swat)', 'Kohat',
+    'Dera Ismail Khan', 'Nowshera', 'Charsadda', 'Mansehra', 'Haripur',
+    'Bannu', 'Swabi', 'Buner', 'Battagram', 'Shangla',
+    'Chitral', 'Dir Lower', 'Dir Upper', 'Malakand', 'Hangu',
+    // Balochistan
+    'Quetta', 'Turbat', 'Khuzdar', 'Hub', 'Chaman',
+    'Gwadar', 'Zhob', 'Sibi', 'Kharan', 'Mastung',
+    'Dera Bugti', 'Nushki', 'Panjgur', 'Loralai', 'Kalat',
+    // AJK & Gilgit-Baltistan
+    'Muzaffarabad', 'Mirpur (AJK)', 'Kotli', 'Rawalakot',
+    'Gilgit', 'Skardu', 'Hunza', 'Ghanche',
+    // Islamabad Capital Territory
+    'Islamabad',
   ],
+
+  /* Province groups for dropdown */
+  cityProvinces: {
+    'Sindh':              ['Karachi','Hyderabad','Sukkur','Larkana','Nawabshah','Mirpur Khas','Jacobabad','Shikarpur','Dadu','Thatta','Kotri','Badin','Sanghar','Khairpur','Ghotki'],
+    'Punjab':             ['Lahore','Faisalabad','Rawalpindi','Gujranwala','Multan','Sialkot','Sargodha','Bahawalpur','Sheikhupura','Jhang','Rahim Yar Khan','Gujrat','Sahiwal','Okara','Kasur','Wah Cantt','Jhelum','Mandi Bahauddin','Chiniot','Khanewal','Hafizabad','Muzaffargarh','Vehari','Pakpattan','Narowal','Nankana Sahib','Attock','Chakwal','Mianwali','Bhakkar','Khushab','Toba Tek Singh','Lodhran','Bahawalnagar','Layyah','Dera Ghazi Khan','Rajanpur','Leiah','Renala Khurd'],
+    'Khyber Pakhtunkhwa': ['Peshawar','Mardan','Abbottabad','Mingora (Swat)','Kohat','Dera Ismail Khan','Nowshera','Charsadda','Mansehra','Haripur','Bannu','Swabi','Buner','Battagram','Shangla','Chitral','Dir Lower','Dir Upper','Malakand','Hangu'],
+    'Balochistan':        ['Quetta','Turbat','Khuzdar','Hub','Chaman','Gwadar','Zhob','Sibi','Kharan','Mastung','Dera Bugti','Nushki','Panjgur','Loralai','Kalat'],
+    'AJK & GB':           ['Muzaffarabad','Mirpur (AJK)','Kotli','Rawalakot','Gilgit','Skardu','Hunza','Ghanche'],
+    'Islamabad (ICT)':    ['Islamabad'],
+  },
+
   coupons: [
-    { code: 'GUL10', discountPercent: 10, minSpend: 1000, description: '10% OFF on orders over Rs 1,000' },
-    { code: 'FREESHIP', freeShipping: true, minSpend: 1500, description: 'Free Express Delivery on orders over Rs 1,500' },
-    { code: 'GUL20', discountPercent: 20, minSpend: 3000, description: 'Mega 20% OFF on orders over Rs 3,000' }
+    { code: 'GUL10',     discountPercent: 10, minSpend: 1000, description: '10% OFF on orders over Rs 1,000' },
+    { code: 'FREESHIP',  freeShipping: true,  minSpend: 1500, description: 'Free Express Delivery on orders over Rs 1,500' },
+    { code: 'GUL20',     discountPercent: 20, minSpend: 3000, description: 'Mega 20% OFF on orders over Rs 3,000' },
   ]
 };
 

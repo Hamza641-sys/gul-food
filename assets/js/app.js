@@ -256,8 +256,28 @@ function initPriceFilter() {
 function populateCheckoutCities() {
   const citySelect = document.getElementById('chk-city');
   if (!citySelect) return;
-  const cities = GUL_STORE_INFO.cities || ['Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar', 'Quetta'];
-  citySelect.innerHTML = cities.map(c => `<option value="${c}">${c}</option>`).join('');
+
+  // Build province-grouped <optgroup> dropdown
+  const provinces = GUL_STORE_INFO.cityProvinces;
+  if (provinces && typeof provinces === 'object' && Object.keys(provinces).length) {
+    citySelect.innerHTML = '<option value="" disabled selected>— Select Your City —</option>';
+    Object.entries(provinces).forEach(([province, cities]) => {
+      const grp = document.createElement('optgroup');
+      grp.label = `── ${province} ──`;
+      cities.forEach(city => {
+        const opt = document.createElement('option');
+        opt.value = city;
+        opt.textContent = city;
+        grp.appendChild(opt);
+      });
+      citySelect.appendChild(grp);
+    });
+  } else {
+    // Fallback: flat list
+    const cities = GUL_STORE_INFO.cities || ['Karachi','Lahore','Islamabad'];
+    citySelect.innerHTML = '<option value="" disabled selected>— Select Your City —</option>' +
+      cities.map(c => `<option value="${c}">${c}</option>`).join('');
+  }
 }
 
 /* ============================================================
