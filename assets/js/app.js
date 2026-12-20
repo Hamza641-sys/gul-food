@@ -62,67 +62,31 @@ function initState() {
 }
 
 /* ============================================================
-   Dynamic Product Count — replaces every hardcoded "60"
-   with the real catalog size on page load
+   Dynamic Product Count — updates hero stat from actual catalog
    ============================================================ */
 function updateProductCountUI() {
   const total = dbService.getProducts().length;
   if (!total) return;
 
-  // 1. Hero stat number
-  document.querySelectorAll('.hero-stat-num').forEach(el => {
-    if (el.textContent.trim() === '60') el.textContent = total;
-  });
+  // Hero stat number
+  const heroCount = document.getElementById('hero-product-count');
+  if (heroCount) heroCount.textContent = total;
 
-  // 2. Hero CTA button text
-  document.querySelectorAll('.btn-primary, .btn-secondary, a, button').forEach(el => {
-    if (el.textContent.includes('Shop All 60')) {
-      el.innerHTML = el.innerHTML.replace(/Shop All 60( Products)?/g, `Shop All ${total} Products`);
-    }
-    if (el.textContent.includes('View All 60')) {
-      el.innerHTML = el.innerHTML.replace(/View All 60( Items)?/g, `View All ${total} Items`);
-    }
-  });
-
-  // 3. Nav menu "Products (60)"
-  document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(el => {
-    if (/Products\s*\(\d+\)/.test(el.textContent)) {
-      el.innerHTML = el.innerHTML.replace(/Products\s*\(\d+\)/, `Products (${total})`);
-    }
-  });
-
-  // 4. Search placeholder
+  // Search placeholder
   const searchInput = document.getElementById('main-search-input');
-  if (searchInput) {
-    searchInput.placeholder = `Search ${total} products (e.g., soup stock, ketchup, biryani masala...)`;
-  }
+  if (searchInput) searchInput.placeholder = `Search ${total} products (e.g., soup stock, ketchup, biryani masala...)`;
 
-  // 5. Trust strip "60 Full SKU Catalog"
+  // Trust strip "60 Full SKU Catalog"
   document.querySelectorAll('h4').forEach(el => {
     if (/^\d+ Full SKU Catalog$/.test(el.textContent.trim())) {
       el.textContent = `${total} Full SKU Catalog`;
     }
   });
 
-  // 6. Catalog count text "Showing 60 items"
-  const countEl = document.getElementById('catalog-total-count');
-  if (countEl && countEl.textContent.trim() === 'Showing 60 items') {
-    countEl.textContent = `Showing ${total} items`;
-  }
-
-  // 7. Load More / View All button
+  // Load More button
   const loadMoreBtn = document.getElementById('btn-load-more');
   if (loadMoreBtn) {
-    loadMoreBtn.innerHTML = loadMoreBtn.innerHTML.replace(/View All \d+ Items/, `View All ${total} Items`);
-  }
-
-  // 8. Page <title>
-  document.title = document.title.replace(/\b60\b/, total);
-
-  // 9. Meta description (best effort)
-  const metaDesc = document.querySelector('meta[name="description"]');
-  if (metaDesc) {
-    metaDesc.setAttribute('content', metaDesc.getAttribute('content').replace(/\b60\b/, total));
+    loadMoreBtn.textContent = `View All ${total} Items`;
   }
 }
 
