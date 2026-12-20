@@ -29,6 +29,7 @@ const state = {
 document.addEventListener('DOMContentLoaded', () => {
   applyStoredSettings();
   initState();
+  updateProductCountUI();   // ← dynamic product count everywhere
   initCategoryPills();
   initSearchAutocomplete();
   initPriceFilter();
@@ -50,14 +51,80 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initState() {
-  state.cart = dbService.getCart();
+  state.cart     = dbService.getCart();
   state.wishlist = dbService.getWishlist();
   updateCartBadge();
   updateWishlistBadge();
 
   // Expose globals needed by inline onclick HTML
-  window.closeCartDrawer = closeCartDrawer;
+  window.closeCartDrawer    = closeCartDrawer;
   window.closeWishlistDrawer = closeWishlistDrawer;
+}
+
+/* ============================================================
+   Dynamic Product Count — replaces every hardcoded "60"
+   with the real catalog size on page load
+   ============================================================ */
+function updateProductCountUI() {
+  const total = dbService.getProducts().length;
+  if (!total) return;
+
+  // 1. Hero stat number
+  document.querySelectorAll('.hero-stat-num').forEach(el => {
+    if (el.textContent.trim() === '60') el.textContent = total;
+  });
+
+  // 2. Hero CTA button text
+  document.querySelectorAll('.btn-primary, .btn-secondary, a, button').forEach(el => {
+    if (el.textContent.includes('Shop All 60')) {
+      el.innerHTML = el.innerHTML.replace(/Shop All 60( Products)?/g, `Shop All ${total} Products`);
+    }
+    if (el.textContent.includes('View All 60')) {
+      el.innerHTML = el.innerHTML.replace(/View All 60( Items)?/g, `View All ${total} Items`);
+    }
+  });
+
+  // 3. Nav menu "Products (60)"
+  document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(el => {
+    if (/Products\s*\(\d+\)/.test(el.textContent)) {
+      el.innerHTML = el.innerHTML.replace(/Products\s*\(\d+\)/, `Products (${total})`);
+    }
+  });
+
+  // 4. Search placeholder
+  const searchInput = document.getElementById('main-search-input');
+  if (searchInput) {
+    searchInput.placeholder = `Search ${total} products (e.g., soup stock, ketchup, biryani masala...)`;
+  }
+
+  // 5. Trust strip "60 Full SKU Catalog"
+  document.querySelectorAll('h4').forEach(el => {
+    if (/^\d+ Full SKU Catalog$/.test(el.textContent.trim())) {
+      el.textContent = `${total} Full SKU Catalog`;
+    }
+  });
+
+  // 6. Catalog count text "Showing 60 items"
+  const countEl = document.getElementById('catalog-total-count');
+  if (countEl && countEl.textContent.trim() === 'Showing 60 items') {
+    countEl.textContent = `Showing ${total} items`;
+  }
+
+  // 7. Load More / View All button
+  const loadMoreBtn = document.getElementById('btn-load-more');
+  if (loadMoreBtn) {
+    loadMoreBtn.innerHTML = loadMoreBtn.innerHTML.replace(/View All \d+ Items/, `View All ${total} Items`);
+  }
+
+  // 8. Page <title>
+  document.title = document.title.replace(/\b60\b/, total);
+
+  // 9. Meta description (best effort)
+  const metaDesc = document.querySelector('meta[name="description"]');
+  if (metaDesc) {
+    metaDesc.setAttribute('content', metaDesc.getAttribute('content').replace(/\b60\b/, total));
+  }
+}
 
   // Subscribe to DB changes
   dbService.subscribe('cart_updated', (cart) => {
@@ -311,7 +378,7 @@ export function renderProducts() {
         <i class="fa-solid fa-magnifying-glass" style="font-size: 3rem; color: rgba(255,255,255,0.15); margin-bottom: 16px;"></i>
         <h3 style="font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 8px;">No items match your search</h3>
         <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 20px;">Try searching for "soup stock", "ketchup", "biryani", or select another category.</p>
-        <button id="btn-reset-filters" class="btn-primary" style="margin: 0 auto;">View All 60 Products</button>
+        <button id="btn-reset-filters" class="btn-primary" style="margin: 0 auto;">View All ${dbService.getProducts().length} Products</button>
       </div>
     `;
     const resetBtn = document.getElementById('btn-reset-filters');

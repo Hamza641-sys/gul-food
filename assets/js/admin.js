@@ -230,6 +230,10 @@ function updateAdminBadges() {
     const el = document.getElementById(id);
     if (el) el.innerText = val;
   });
+
+  // Dynamic count label in Products tab description
+  const countLabel = document.getElementById('admin-product-count-label');
+  if (countLabel) countLabel.textContent = metrics.totalProducts;
 }
 
 /* ============================================================
