@@ -1208,7 +1208,7 @@ window.trackExistingOrder = async function(orderId) {
   // Show loading while Firestore fallback may run
   container.innerHTML = `<div style="text-align:center;padding:30px;color:#64748b;"><i class="fa-solid fa-spinner fa-spin" style="font-size:2rem;margin-bottom:12px;"></i><p>Looking up your order...</p></div>`;
 
-  let order = await Promise.resolve(dbService.getOrderById(orderId));
+  let order = await dbService.getOrderByIdAsync(orderId);
 
   if (!order) {
     container.innerHTML = `

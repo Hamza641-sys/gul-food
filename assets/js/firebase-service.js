@@ -448,21 +448,26 @@ class DataService {
     if (!id) return null;
     const cleanId = String(id).trim().toUpperCase();
     const orders = this.getOrders();
-    const local = orders.find(o => String(o.id).trim().toUpperCase() === cleanId);
+    return orders.find(o => String(o.id).trim().toUpperCase() === cleanId) || null;
+  }
+
+  /** Cross-browser order lookup — tries localStorage first, then Firestore */
+  async getOrderByIdAsync(id) {
+    if (!id) return null;
+    const local = this.getOrderById(id);
     if (local) return local;
-    // Not found locally — try Firestore (cross-browser tracking)
-    return this._fsGetDoc('orders', id.trim()).then(doc => {
-      if (doc && doc.id && !doc.deleted) {
-        // Merge into local so next lookup is fast
-        const all = this.getOrders();
-        if (!all.find(o => o.id === doc.id)) {
-          all.push(doc);
-          localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(all));
-        }
-        return doc;
+    // Not found locally — try Firestore (customer tracking from different browser)
+    const doc = await this._fsGetDoc('orders', String(id).trim());
+    if (doc && doc.id && !doc.deleted) {
+      // Merge into localStorage so next lookup is instant
+      const all = this.getOrders();
+      if (!all.find(o => o.id === doc.id)) {
+        all.push(doc);
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(all));
       }
-      return null;
-    }).catch(() => null);
+      return doc;
+    }
+    return null;
   }
 
   /** Read a single Firestore document */
