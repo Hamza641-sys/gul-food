@@ -27,10 +27,6 @@ const state = {
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
-  // ALWAYS restore full product catalog from source data
-  // Admin deletions should NOT affect the storefront catalog
-  localStorage.setItem('gul_foods_products_v1', JSON.stringify(GUL_PRODUCTS_DATA));
-
   applyStoredSettings();
   initState();
   updateProductCountUI();   // ← dynamic product count everywhere
@@ -63,6 +59,24 @@ function initState() {
   // Expose globals needed by inline onclick HTML
   window.closeCartDrawer    = closeCartDrawer;
   window.closeWishlistDrawer = closeWishlistDrawer;
+
+  // Subscribe to DB changes
+  dbService.subscribe('cart_updated', (cart) => {
+    state.cart = cart;
+    updateCartBadge();
+    renderCartDrawer();
+  });
+
+  dbService.subscribe('wishlist_updated', (wishlist) => {
+    state.wishlist = wishlist;
+    updateWishlistBadge();
+    updateWishlistHeartIcons();
+  });
+
+  dbService.subscribe('products_changed', () => {
+    renderProducts();
+    initCategoryPills();
+  });
 }
 
 /* ============================================================
@@ -83,25 +97,6 @@ function updateProductCountUI() {
   // Load More button
   const loadMoreBtn = document.getElementById('btn-load-more');
   if (loadMoreBtn) loadMoreBtn.textContent = `View All ${total} Items`;
-}
-
-  // Subscribe to DB changes
-  dbService.subscribe('cart_updated', (cart) => {
-    state.cart = cart;
-    updateCartBadge();
-    renderCartDrawer();
-  });
-
-  dbService.subscribe('wishlist_updated', (wishlist) => {
-    state.wishlist = wishlist;
-    updateWishlistBadge();
-    updateWishlistHeartIcons();
-  });
-
-  dbService.subscribe('products_changed', () => {
-    renderProducts();
-    initCategoryPills();
-  });
 }
 
 /* ============================================================

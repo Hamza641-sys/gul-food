@@ -68,7 +68,7 @@ BUSINESS FACTS:
 - Hotline / WhatsApp: ${s.phone || '+92 329 9308737'} ${s.whatsapp ? '| WhatsApp: ' + s.whatsapp : ''}
 - Support email: ${s.supportEmail || 'info@gulfoods.com.pk'} | Wholesale: ${s.salesEmail || 'wholesale@gulfoods.com.pk'}
 - Address: ${s.address || 'Korangi Industrial Area, Karachi'}
-- Free delivery threshold: Rs. ${s.freeDeliveryThreshold || 2500}. Payment: Cash on Delivery.
+- Free delivery threshold: Rs. ${s.freeShippingThreshold || 2500}. Payment: Cash on Delivery.
 - Product categories: ${cats}.
 - Customers can track orders on the website ("Track Order" section) with their order ID (format GUL-YYYY-XXXX).
 - Distributor / partnership applications: /become-distributor.html page.
@@ -110,7 +110,7 @@ function offlineBrain(text) {
     return `Order track karne ke liye website par <b>"Track Order"</b> section use karein aur apna Order ID (e.g. <b>GUL-2026-1234</b>) daalein. Agar masla ho to hotline ${GUL_STORE_INFO.phone || '+92 329 9308737'} par call karein.`;
   }
   if (/deliver|shipping|charge|kitne din|kab milega|kab tak/.test(q)) {
-    return `🚚 Hum ${GUL_STORE_INFO.cities ? GUL_STORE_INFO.cities.join(', ') : 'major Pakistani cities'} mein deliver karte hain. Rs. ${(GUL_STORE_INFO.freeDeliveryThreshold || 2500).toLocaleString()} se upar delivery <b>FREE</b> hai. Payment: Cash on Delivery. Delivery usually 2-4 working days.`;
+    return `🚚 Hum ${GUL_STORE_INFO.cities ? GUL_STORE_INFO.cities.join(', ') : 'major Pakistani cities'} mein deliver karte hain. Rs. ${(GUL_STORE_INFO.freeShippingThreshold || 2500).toLocaleString()} se upar delivery <b>FREE</b> hai. Payment: Cash on Delivery. Delivery usually 2-4 working days.`;
   }
   if (/halal|certificate/.test(q)) {
     return `✅ Gul Foods ke tamam 60 products 100% <b>Halal Certified</b> hain — since 1990.`;

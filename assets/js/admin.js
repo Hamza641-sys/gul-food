@@ -1226,8 +1226,6 @@ function renderCustomersTable() {
   `).join('');
 }
 
-}
-
 /* ============================================================
    9. Newsletter Management
    ============================================================ */
@@ -1392,6 +1390,9 @@ function renderPendingOrdersPanel() {
     </div>
   `).join('');
 }
+
+window.renderPendingOrdersPanel = renderPendingOrdersPanel;
+window.renderTopProducts = renderTopProducts;
 
 /* ============================================================
    ACTIVITY LOG

@@ -220,6 +220,32 @@ class DataService {
     if (!this.isFirebaseReady) return { orders: 0, inquiries: 0, distributors: 0 };
     const result = { orders: 0, inquiries: 0, distributors: 0 };
 
+    // Pull products from Firestore (admin-managed catalog)
+    const cloudProducts = await this._fsReadAll('products');
+    if (Array.isArray(cloudProducts)) {
+      const local = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || '[]');
+      const localIds = new Set(local.map(p => p.id));
+      // Merge: cloud wins for existing IDs, add new ones, skip deleted
+      const merged = local.map(p => {
+        const cloud = cloudProducts.find(cp => cp.id === p.id);
+        return (cloud && !cloud.deleted) ? { ...p, ...cloud } : p;
+      });
+      // Add brand-new products from cloud not in local
+      cloudProducts.forEach(cp => {
+        if (cp && cp.id && !cp.deleted && !localIds.has(cp.id)) {
+          merged.push(cp);
+        }
+      });
+      // Remove any that cloud marked deleted
+      const finalProducts = merged.filter(p => {
+        const cloud = cloudProducts.find(cp => cp.id === p.id);
+        return !cloud || !cloud.deleted;
+      });
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(finalProducts));
+      result.products = finalProducts.length;
+      this.notifyListeners('products_changed', finalProducts);
+    }
+
     const cloudOrders = await this._fsReadAll('orders');
     if (Array.isArray(cloudOrders)) {
       const local = this.getOrders();
@@ -431,6 +457,8 @@ class DataService {
       products.unshift(updated);
     }
     localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+    // Sync product to Firestore so all browsers see it
+    this._fsWrite('products', updated.id, updated);
     this.notifyListeners('products_changed', products);
     return updated;
   }
@@ -439,6 +467,8 @@ class DataService {
     let products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS) || '[]');
     products = products.filter(p => p.id !== id);
     localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+    // Mark as deleted in Firestore
+    this._fsWrite('products', id, { id, deleted: true, updatedAt: new Date().toISOString() });
     this.notifyListeners('products_changed', products);
     return true;
   }
