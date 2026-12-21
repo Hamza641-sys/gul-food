@@ -27,15 +27,9 @@ const state = {
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
-  // GUARANTEED products seed — always ensure localStorage has full catalog
-  try {
-    const stored = JSON.parse(localStorage.getItem('gul_foods_products_v1') || '[]');
-    if (!Array.isArray(stored) || stored.length === 0) {
-      localStorage.setItem('gul_foods_products_v1', JSON.stringify(GUL_PRODUCTS_DATA));
-    }
-  } catch(e) {
-    localStorage.setItem('gul_foods_products_v1', JSON.stringify(GUL_PRODUCTS_DATA));
-  }
+  // ALWAYS restore full product catalog from source data
+  // Admin deletions should NOT affect the storefront catalog
+  localStorage.setItem('gul_foods_products_v1', JSON.stringify(GUL_PRODUCTS_DATA));
 
   applyStoredSettings();
   initState();
