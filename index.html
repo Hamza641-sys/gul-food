@@ -10,6 +10,23 @@
   <!-- Font Awesome 6 Pro Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
+  <!-- AUTO-FIX: Clear any corrupt product cache before modules load -->
+  <script>
+    try {
+      var p = localStorage.getItem('gul_foods_products_v1');
+      if (!p || p === '[]' || p === 'null' || p === 'undefined') {
+        localStorage.removeItem('gul_foods_products_v1');
+      } else {
+        var arr = JSON.parse(p);
+        if (!Array.isArray(arr) || arr.length === 0) {
+          localStorage.removeItem('gul_foods_products_v1');
+        }
+      }
+    } catch(e) {
+      localStorage.removeItem('gul_foods_products_v1');
+    }
+  </script>
+
   <!-- Core Design System CSS -->
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
@@ -886,23 +903,6 @@
   <button id="scroll-to-top" title="Back to top" style="position:fixed;bottom:88px;right:24px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#e8192c,#ff6b35);color:#fff;border:none;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 4px 16px rgba(232,25,44,0.4);z-index:98;transition:all 0.3s ease;">
     <i class="fa-solid fa-chevron-up"></i>
   </button>
-
-  <!-- AUTO-FIX: Clear any corrupt product cache before modules load -->
-  <script>
-    try {
-      var p = localStorage.getItem('gul_foods_products_v1');
-      if (!p || p === '[]' || p === 'null' || p === 'undefined') {
-        localStorage.removeItem('gul_foods_products_v1');
-      } else {
-        var arr = JSON.parse(p);
-        if (!Array.isArray(arr) || arr.length === 0) {
-          localStorage.removeItem('gul_foods_products_v1');
-        }
-      }
-    } catch(e) {
-      localStorage.removeItem('gul_foods_products_v1');
-    }
-  </script>
 
   <!-- Application Client Module (includes storefront + Firebase auth engine) -->
   <script type="module" src="assets/js/app.js"></script>
