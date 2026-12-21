@@ -41,12 +41,11 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-  # ── Firebase Hosting (optional) ─────────────────────────────
+  # ── Firebase Hosting (optional — skipped if secret missing) ─
   deploy-firebase:
     name: Deploy to Firebase Hosting
     runs-on: ubuntu-latest
     continue-on-error: true
-    if: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GUL_FOODS_PORTAL != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
