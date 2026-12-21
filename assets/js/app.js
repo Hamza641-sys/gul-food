@@ -62,32 +62,23 @@ function initState() {
 }
 
 /* ============================================================
-   Dynamic Product Count — updates hero stat from actual catalog
+   Dynamic Product Count — updates trust strip from actual catalog
    ============================================================ */
 function updateProductCountUI() {
   const total = dbService.getProducts().length;
   if (!total) return;
 
-  // Hero stat number
-  const heroCount = document.getElementById('hero-product-count');
-  if (heroCount) heroCount.textContent = total;
+  // Trust strip "Full SKU Catalog"
+  const skuLabel = document.getElementById('trust-sku-label');
+  if (skuLabel) skuLabel.textContent = `${total} Full SKU Catalog`;
 
   // Search placeholder
   const searchInput = document.getElementById('main-search-input');
   if (searchInput) searchInput.placeholder = `Search ${total} products (e.g., soup stock, ketchup, biryani masala...)`;
 
-  // Trust strip "60 Full SKU Catalog"
-  document.querySelectorAll('h4').forEach(el => {
-    if (/^\d+ Full SKU Catalog$/.test(el.textContent.trim())) {
-      el.textContent = `${total} Full SKU Catalog`;
-    }
-  });
-
   // Load More button
   const loadMoreBtn = document.getElementById('btn-load-more');
-  if (loadMoreBtn) {
-    loadMoreBtn.textContent = `View All ${total} Items`;
-  }
+  if (loadMoreBtn) loadMoreBtn.textContent = `View All ${total} Items`;
 }
 
   // Subscribe to DB changes
