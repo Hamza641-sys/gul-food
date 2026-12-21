@@ -322,6 +322,12 @@
         <span class="nav-count-badge" id="nav-badge-customers">0</span>
       </div>
 
+      <div class="admin-nav-item" data-tab="newsletter">
+        <i class="fa-solid fa-envelope-open-text"></i>
+        <span>Newsletter</span>
+        <span class="nav-count-badge" id="nav-badge-newsletter" style="background:rgba(99,102,241,0.2);color:#818cf8;">0</span>
+      </div>
+
       <div class="nav-section-label" style="margin-top:14px;">B2B & Distribution</div>
 
       <div class="admin-nav-item" data-tab="distributors">
@@ -863,6 +869,47 @@
               <tbody id="admin-customers-table-body"></tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           TAB: NEWSLETTER SUBSCRIBERS
+           ========================================== -->
+      <section class="admin-tab-pane" id="tab-pane-newsletter">
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <div class="admin-card-title">
+              <h3><i class="fa-solid fa-envelope-open-text" style="color:#818cf8;margin-right:8px;"></i>Newsletter Subscribers</h3>
+              <p>All users who subscribed from the storefront. Synced from Firestore cloud.</p>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button class="btn-admin-secondary" id="btn-export-newsletter-csv">
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+              </button>
+              <button class="btn-admin-secondary" id="btn-refresh-newsletter" style="background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.4);color:#818cf8;">
+                <i class="fa-solid fa-rotate"></i> Refresh
+              </button>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <input type="text" id="newsletter-search" class="admin-input" style="max-width:320px;" placeholder="Search subscriber email...">
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Email Address</th>
+                  <th>Source</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-newsletter-table-body">
+                <tr><td colspan="4" style="text-align:center;padding:40px;color:#64748b;">Loading subscribers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="newsletter-count-row" style="padding:12px 0;font-size:0.84rem;color:#64748b;"></div>
         </div>
       </section>
 

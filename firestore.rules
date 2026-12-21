@@ -50,6 +50,13 @@ service cloud.firestore {
       allow write: if true;
     }
 
+    // Newsletter subscribers
+    match /newsletter/{docId} {
+      allow read: if true;
+      allow create, update: if true;
+      allow delete: if false;
+    }
+
     // Deny everything else
     match /{document=**} {
       allow read, write: if false;

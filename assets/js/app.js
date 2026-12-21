@@ -1196,8 +1196,7 @@ function initOrderTracking() {
   }
 }
 
-window.trackExistingOrder = function(orderId) {
-  const order = dbService.getOrderById(orderId);
+window.trackExistingOrder = async function(orderId) {
   const container = document.getElementById('tracking-result-box');
   const modal = document.getElementById('tracking-modal');
   const input = document.getElementById('tracking-order-input');
@@ -1205,6 +1204,11 @@ window.trackExistingOrder = function(orderId) {
   if (modal) openModal(modal);
   if (input && orderId) input.value = orderId;
   if (!container) return;
+
+  // Show loading while Firestore fallback may run
+  container.innerHTML = `<div style="text-align:center;padding:30px;color:#64748b;"><i class="fa-solid fa-spinner fa-spin" style="font-size:2rem;margin-bottom:12px;"></i><p>Looking up your order...</p></div>`;
+
+  let order = await Promise.resolve(dbService.getOrderById(orderId));
 
   if (!order) {
     container.innerHTML = `
@@ -1556,6 +1560,8 @@ function initNewsletter() {
     }
     subscribers.push(email);
     localStorage.setItem('gul_newsletter_subscribers', JSON.stringify(subscribers));
+    // Push to Firestore cloud so admin can see all subscribers
+    dbService.saveNewsletterSubscriber(email).catch(() => {});
     showToast('🎉 Subscribed successfully! Exclusive deals coming your way.', 'success');
     form.reset();
   });

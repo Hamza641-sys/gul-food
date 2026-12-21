@@ -244,6 +244,27 @@ class DataService {
 
     this.notifyListeners('orders_changed', this.getOrders());
     this.notifyListeners('inquiries_changed', this.getInquiries());
+
+    // Pull newsletter subscribers
+    const cloudNews = await this._fsReadAll('newsletter');
+    if (Array.isArray(cloudNews)) {
+      const local = this.getNewsletterSubscribers();
+      const localSet = new Set(local);
+      cloudNews.forEach(n => n && n.email && localSet.add(n.email));
+      localStorage.setItem('gul_newsletter_subscribers', JSON.stringify([...localSet]));
+      result.newsletter = localSet.size;
+    }
+
+    // Pull customers
+    const cloudCusts = await this._fsReadAll('customers');
+    if (Array.isArray(cloudCusts)) {
+      const local = this.getCustomers();
+      const localIds = new Set(local.map(c => c.uid || c.email));
+      const merged = local.concat(cloudCusts.filter(c => c && (c.uid || c.email) && !localIds.has(c.uid || c.email)));
+      localStorage.setItem('gul_foods_customers_v1', JSON.stringify(merged));
+      result.customers = merged.length;
+    }
+
     return result;
   }
 
@@ -264,6 +285,28 @@ class DataService {
   async saveDistributorApplication(application) {
     const id = application.refId || ('DIST-' + Date.now());
     return this._fsWrite('distributors', id, { ...application, refId: id });
+  }
+
+  /** Save a newsletter subscriber to Firestore */
+  async saveNewsletterSubscriber(email) {
+    const id = email.replace(/[^a-zA-Z0-9]/g, '_');
+    return this._fsWrite('newsletter', id, { email, subscribedAt: new Date().toISOString() });
+  }
+
+  /** Save/update a customer record to Firestore */
+  async saveCustomerToCloud(record) {
+    const id = record.uid || record.email.replace(/[^a-zA-Z0-9]/g, '_');
+    return this._fsWrite('customers', id, { ...record, updatedAt: new Date().toISOString() });
+  }
+
+  /** Get newsletter subscribers from localStorage */
+  getNewsletterSubscribers() {
+    try { return JSON.parse(localStorage.getItem('gul_newsletter_subscribers') || '[]'); } catch(e) { return []; }
+  }
+
+  /** Get customers list */
+  getCustomers() {
+    try { return JSON.parse(localStorage.getItem('gul_foods_customers_v1') || '[]'); } catch(e) { return []; }
   }
 
   // Event Subscription Bus
@@ -405,7 +448,33 @@ class DataService {
     if (!id) return null;
     const cleanId = String(id).trim().toUpperCase();
     const orders = this.getOrders();
-    return orders.find(o => String(o.id).trim().toUpperCase() === cleanId) || null;
+    const local = orders.find(o => String(o.id).trim().toUpperCase() === cleanId);
+    if (local) return local;
+    // Not found locally — try Firestore (cross-browser tracking)
+    return this._fsGetDoc('orders', id.trim()).then(doc => {
+      if (doc && doc.id && !doc.deleted) {
+        // Merge into local so next lookup is fast
+        const all = this.getOrders();
+        if (!all.find(o => o.id === doc.id)) {
+          all.push(doc);
+          localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(all));
+        }
+        return doc;
+      }
+      return null;
+    }).catch(() => null);
+  }
+
+  /** Read a single Firestore document */
+  async _fsGetDoc(collName, docId) {
+    if (!this.isFirebaseReady || !this.firestore) return null;
+    try {
+      const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      const snap = await getDoc(doc(this.firestore, collName, docId));
+      return snap.exists() ? snap.data() : null;
+    } catch (err) {
+      return null;
+    }
   }
 
   createOrder(orderPayload) {

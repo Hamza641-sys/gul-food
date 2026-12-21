@@ -494,6 +494,10 @@ function _saveUserToDB(user) {
     if (idx > -1) { list[idx] = { ...list[idx], ...record }; }
     else { list.unshift({ ...record, id: 'CUS-' + Math.floor(1000 + Math.random()*9000), createdAt: new Date().toISOString() }); }
     localStorage.setItem('gul_foods_customers_v1', JSON.stringify(list));
+    // Push to Firestore cloud so admin sees customers from any browser
+    if (window.dbService && typeof window.dbService.saveCustomerToCloud === 'function') {
+      window.dbService.saveCustomerToCloud(record).catch(() => {});
+    }
   } catch(e) {}
 }
 

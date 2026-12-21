@@ -50,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSalesReports();
   initDistributorsManagement();
   initAIAssistantConfig();
+  initNewsletterManagement();
   renderAnalyticsCharts();
 
   // Pull customer orders / B2B inquiries / distributor applications
@@ -70,6 +71,7 @@ window.__adminRefreshAll = function() {
   renderAdminProductsTable();
   renderCustomersTable();
   renderDistributors();
+  renderNewsletterTable();
   updateAdminBadges();
 };
 
@@ -234,6 +236,10 @@ function updateAdminBadges() {
   // Dynamic count label in Products tab description
   const countLabel = document.getElementById('admin-product-count-label');
   if (countLabel) countLabel.textContent = metrics.totalProducts;
+
+  // Newsletter badge
+  const newsletterBadge = document.getElementById('nav-badge-newsletter');
+  if (newsletterBadge) newsletterBadge.textContent = dbService.getNewsletterSubscribers().length;
 }
 
 /* ============================================================
@@ -1219,6 +1225,79 @@ function renderCustomersTable() {
     </tr>
   `).join('');
 }
+
+}
+
+/* ============================================================
+   9. Newsletter Management
+   ============================================================ */
+function initNewsletterManagement() {
+  renderNewsletterTable();
+
+  document.getElementById('btn-refresh-newsletter')?.addEventListener('click', async () => {
+    adminNotify('Syncing from Firestore...', 'info');
+    await dbService.pullCloudData();
+    renderNewsletterTable();
+    adminNotify('Newsletter subscribers refreshed!', 'success');
+  });
+
+  document.getElementById('newsletter-search')?.addEventListener('input', (e) => {
+    renderNewsletterTable(e.target.value.trim().toLowerCase());
+  });
+
+  document.getElementById('btn-export-newsletter-csv')?.addEventListener('click', () => {
+    const subs = dbService.getNewsletterSubscribers();
+    if (!subs.length) { adminNotify('No subscribers to export.', 'warning'); return; }
+    const csv = 'Email\n' + subs.join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gul-newsletter-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    adminNotify(`Exported ${subs.length} subscribers.`, 'success');
+  });
+}
+
+function renderNewsletterTable(searchQuery = '') {
+  const container = document.getElementById('admin-newsletter-table-body');
+  const countRow  = document.getElementById('newsletter-count-row');
+  const badge     = document.getElementById('nav-badge-newsletter');
+  if (!container) return;
+
+  let subs = dbService.getNewsletterSubscribers();
+  if (badge) badge.textContent = subs.length;
+  if (countRow) countRow.textContent = `Total: ${subs.length} subscriber${subs.length !== 1 ? 's' : ''}`;
+
+  if (searchQuery) subs = subs.filter(e => e.toLowerCase().includes(searchQuery));
+
+  if (!subs.length) {
+    container.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:40px;color:#64748b;">No subscribers yet${searchQuery ? ' matching your search' : ''}.</td></tr>`;
+    return;
+  }
+
+  container.innerHTML = subs.map((email, i) => `
+    <tr>
+      <td><span style="font-family:monospace;color:#94a3b8;">${i + 1}</span></td>
+      <td><strong style="color:#fff;">${email}</strong></td>
+      <td><span style="font-size:0.78rem;background:rgba(99,102,241,0.15);color:#818cf8;padding:3px 10px;border-radius:9999px;">Storefront</span></td>
+      <td>
+        <button class="table-action-btn delete" title="Remove" onclick="window.removeNewsletterSub('${email}')">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.removeNewsletterSub = function(email) {
+  if (!confirm(`Remove ${email} from newsletter list?`)) return;
+  let subs = dbService.getNewsletterSubscribers().filter(e => e !== email);
+  localStorage.setItem('gul_newsletter_subscribers', JSON.stringify(subs));
+  renderNewsletterTable();
+  adminNotify('Subscriber removed.', 'info');
+};
 
 /* ============================================================
    Helpers
