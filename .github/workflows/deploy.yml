@@ -1,4 +1,4 @@
-name: Deploy Gul Foods — Firebase + GitHub Pages
+name: Deploy Gul Foods
 
 on:
   push:
@@ -16,23 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # ── Job 1: Firebase Hosting ──────────────────────────────────
-  deploy-firebase:
-    name: Deploy to Firebase Hosting
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Deploy to Firebase Hosting
-        uses: FirebaseExtended/action-hosting-deploy@v0
-        with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GUL_FOODS_PORTAL }}
-          channelId: live
-          projectId: gul-foods-portal
-
-  # ── Job 2: GitHub Pages ──────────────────────────────────────
+  # ── Job 1: GitHub Pages (always runs) ───────────────────────
   deploy-pages:
     name: Deploy to GitHub Pages
     runs-on: ubuntu-latest
@@ -54,3 +38,20 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # ── Job 2: Firebase Hosting (optional — needs secret) ───────
+  deploy-firebase:
+    name: Deploy to Firebase Hosting
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GUL_FOODS_PORTAL }}
+          channelId: live
+          projectId: gul-foods-portal
