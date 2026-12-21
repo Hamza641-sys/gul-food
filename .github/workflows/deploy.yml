@@ -1,4 +1,4 @@
-name: Deploy Gul Foods to GitHub Pages
+name: Deploy Gul Foods — Firebase + GitHub Pages
 
 on:
   push:
@@ -16,13 +16,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # ── Job 1: Firebase Hosting ──────────────────────────────────
+  deploy-firebase:
+    name: Deploy to Firebase Hosting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GUL_FOODS_PORTAL }}
+          channelId: live
+          projectId: gul-foods-portal
+
+  # ── Job 2: GitHub Pages ──────────────────────────────────────
+  deploy-pages:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
-    runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,7 +49,6 @@ jobs:
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository root (the whole static site)
           path: '.'
 
       - name: Deploy to GitHub Pages
