@@ -27,6 +27,16 @@ const state = {
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
+  // Safety guard: if products localStorage is empty/corrupt, reset to catalog defaults
+  try {
+    const stored = JSON.parse(localStorage.getItem('gul_foods_products_v1') || '[]');
+    if (stored.length === 0) {
+      localStorage.removeItem('gul_foods_products_v1');
+    }
+  } catch(e) {
+    localStorage.removeItem('gul_foods_products_v1');
+  }
+
   applyStoredSettings();
   initState();
   updateProductCountUI();   // ← dynamic product count everywhere

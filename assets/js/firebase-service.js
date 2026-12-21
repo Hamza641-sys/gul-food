@@ -35,7 +35,13 @@ class DataService {
    * Initializes local fallback storage with all 60 products and sample store data
    */
   initStorage() {
-    if (!localStorage.getItem(STORAGE_KEYS.PRODUCTS)) {
+    // Seed products if missing OR if stored array is empty (corrupt state)
+    const storedProds = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+    let needsSeed = !storedProds;
+    if (!needsSeed) {
+      try { if (JSON.parse(storedProds).length === 0) needsSeed = true; } catch(e) { needsSeed = true; }
+    }
+    if (needsSeed) {
       localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(GUL_PRODUCTS_DATA));
     }
     if (!localStorage.getItem(STORAGE_KEYS.COUPONS)) {
