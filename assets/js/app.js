@@ -6,7 +6,7 @@
  */
 
 import { dbService } from './firebase-service.js';
-import { GUL_CATEGORIES, GUL_RECIPES, GUL_STORE_INFO } from '../../data/products.js';
+import { GUL_CATEGORIES, GUL_PRODUCTS_DATA, GUL_RECIPES, GUL_STORE_INFO } from '../../data/products.js';
 import { BillingEngine } from './billing.js';
 import { initAuth, openAuthModal, getLoggedInUser } from './auth.js';
 
@@ -27,14 +27,14 @@ const state = {
 
 // Initialize App
 document.addEventListener('DOMContentLoaded', () => {
-  // Safety guard: if products localStorage is empty/corrupt, reset to catalog defaults
+  // GUARANTEED products seed — always ensure localStorage has full catalog
   try {
     const stored = JSON.parse(localStorage.getItem('gul_foods_products_v1') || '[]');
-    if (stored.length === 0) {
-      localStorage.removeItem('gul_foods_products_v1');
+    if (!Array.isArray(stored) || stored.length === 0) {
+      localStorage.setItem('gul_foods_products_v1', JSON.stringify(GUL_PRODUCTS_DATA));
     }
   } catch(e) {
-    localStorage.removeItem('gul_foods_products_v1');
+    localStorage.setItem('gul_foods_products_v1', JSON.stringify(GUL_PRODUCTS_DATA));
   }
 
   applyStoredSettings();
